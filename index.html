@@ -181,6 +181,7 @@ function render(){
 
  document.querySelectorAll(".choice select").forEach(el=>{el.closest(".choice").querySelector("small").textContent=el.selectedOptions[0].title||"";});
  const halibut=$('rod').value==='halibut', musical=['migu','remembrance','blackfairy'].includes($('rod').value), lull=musical?1.5:1, bait=halibut?$('bait').value:'none'; $('halibutrow').hidden=!halibut;$('remrow').hidden=$('rod').value!=='remembrance';$('rempct').textContent=$('remperfect').value+'%';
+ for(const [id,description] of Object.entries({prismatic:`+${12*lull}% Prismatic · +${3*lull}% Mythical · +${3*lull}% Shiny and Sparkling · +${5*lull}% weight`,fortuitous:`+${10*lull}% weight`,serene:`+${10*lull}% Serene`})) $(id).closest('.toggle').querySelector('small').textContent=description;
  const blackfairy=$("rod").value==="blackfairy"; $("soulrow").hidden=!blackfairy; $("judgementdisplay").textContent=Number($("judgements").value).toFixed(1);
  const companion=$("companion").value, relic=companion==="relic"?$("relicmode").value:"none";
  $("relicrow").hidden=companion!=="relic";$("toucanrow").hidden=companion!=="toucan";$("toucanpct").textContent=$("toucanuptime").value+"%";
