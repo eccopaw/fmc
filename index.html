@@ -71,7 +71,7 @@ button,input,select,textarea{font-family:inherit}
 #afterTitle{flex-shrink:0;margin-top:12px}
 @media(min-width:851px){.stage .viz{grid-template-rows:minmax(min-content,1fr)}}
 
-#hourPanel{margin-top:16px}.hourInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hourInputs label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.hourInputs input{width:100%;background:#24282c;color:var(--text);border:1px solid #383e44;padding:8px;font:inherit;border-radius:0}.hourResults{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}.hourResults b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums;font-size:20px}@media(max-width:550px){.hourInputs,.hourResults{grid-template-columns:1fr}}
+#hourPanel{margin-top:16px}.hourInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hourInputs label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.hourInputs input{width:100%;background:#24282c;color:var(--text);border:1px solid #383e44;padding:8px;font:inherit;border-radius:0}.hourResults{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}.hourResults b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums;font-size:20px}@media(max-width:550px){.hourInputs,.hourResults{grid-template-columns:1fr}}
 </style></head><body><main>
 <div class="head"><div><h1>Fisch Mutation Calculator</h1></div></div>
 <div class="layout">
@@ -85,7 +85,7 @@ button,input,select,textarea{font-family:inherit}
 <section class="panel" id="outcomesPanel"><h2>Mutation outcomes</h2>
 <div class="avg"><div class="stat"><b id="avgmut">1×</b><span>Average mutation multiplier</span></div><div class="stat"><b id="avgall">1×</b><span>Average fish value incl. attributes &amp; weight</span></div><div class="stat"><b id="avgcount">1</b><span>Average fish per catch</span></div><div class="stat"><b id="avgcatch">1×</b><span>Average value per catch (with duplicates)</span></div></div><div id="hookStage" class="stage" hidden><h3>On Hook</h3><div class="viz"><div class="chartcolumn"><div class="chartbox"><svg  viewBox="0 0 360 360" role="img" aria-label="Pie chart of mutation outcomes"></svg></div><div  class="detail" hidden></div></div><div class="legendcolumn"><div class="legendtitle">Outcome probabilities</div><div  class="legend"></div></div></div></div><h3 id="afterTitle" hidden>After Catch</h3><div id="finalStage" class="stage"><div class="viz"><div class="chartcolumn"><div class="chartbox"><svg id="pie" viewBox="0 0 360 360" role="img" aria-label="Pie chart of mutation outcomes"></svg></div><div id="detail" class="detail" hidden></div></div><div class="legendcolumn"><div class="legendtitle">Outcome probabilities</div><div id="legend" class="legend"></div></div></div></div>
 </section></div>
-<section class="panel" id="hourPanel"><h2>Per Hour Calculator</h2><div class="hourInputs"><label for="catchSeconds">Average time per catch (seconds)<input id="catchSeconds" type="number" min="0.01" step="any" value="10"></label><label for="baseFishValue">Average base fish value (C$)<input id="baseFishValue" type="number" min="0" step="any" value="1000"></label></div><div class="stats hourResults" aria-live="polite"><div class="stat"><b id="hourMoney">—</b><span>C$ per hour (after sold)</span></div><div class="stat"><b id="hourCatches">—</b><span>Catches per hour</span></div><div class="stat"><b id="hourFish">—</b><span>Fish per hour (including duplicates)</span></div></div></section>
+<section class="panel" id="hourPanel"><h2>Income Calculator</h2><div class="hourInputs"><label for="durationMinutes">Duration (minutes)<input id="durationMinutes" type="number" min="0" step="any" value="60"></label><label for="catchSeconds">Average time per catch (seconds)<input id="catchSeconds" type="number" min="0.01" step="any" value="10"></label><label for="baseFishValue">Average base fish value (C$)<input id="baseFishValue" type="number" min="0" step="any" value="1000"></label></div><div class="stats hourResults" aria-live="polite"><div class="stat"><b id="hourMoney">—</b><span id="hourMoneyLabel">C$ per hour (after sold)</span></div><div class="stat"><b id="hourCatches">—</b><span id="hourCatchesLabel">Catches per hour</span></div><div class="stat"><b id="hourFish">—</b><span id="hourFishLabel">Fish per hour (including duplicates)</span></div></div></section>
 </main>
 <script>
 const mutations=[
@@ -152,13 +152,19 @@ let hourlyCount=1,hourlyIncome=1;
 function updateHour(count=hourlyCount,income=hourlyIncome){
  hourlyCount=count;hourlyIncome=income;
  const seconds=$('catchSeconds').valueAsNumber,base=$('baseFishValue').valueAsNumber;
- const catches=Number.isFinite(seconds)&&seconds>=0.01?3600/seconds:NaN;
+ const minutes=$('durationMinutes').valueAsNumber;
+ const validDuration=Number.isFinite(minutes)&&minutes>=0;
+ const catches=validDuration&&Number.isFinite(seconds)&&seconds>=0.01?minutes*60/seconds:NaN;
+ const period=minutes===60?'per hour':validDuration?'in '+minutes.toLocaleString('en-US')+' min':'for selected duration';
+ $('hourMoneyLabel').textContent='C$ '+period+' (after sold)';
+ $('hourCatchesLabel').textContent='Catches '+period;
+ $('hourFishLabel').textContent='Fish '+period+' (including duplicates)';
  const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
  $('hourCatches').textContent=fmt(catches);
  $('hourFish').textContent=fmt(catches*count);
  $('hourMoney').textContent=Number.isFinite(base)&&base>=0&&Number.isFinite(catches*base*income)?'C$ '+(catches*base*income).toLocaleString('en-US',{maximumFractionDigits:0}):'—';
 }
-$('catchSeconds').addEventListener('input',()=>updateHour());$('baseFishValue').addEventListener('input',()=>updateHour());
+$('durationMinutes').addEventListener('input',()=>updateHour());$('catchSeconds').addEventListener('input',()=>updateHour());$('baseFishValue').addEventListener('input',()=>updateHour());
 function render(){
  const astralBlocked=$("weather").value==="rainbow";
  if(astralBlocked)$("astral").value="none";
