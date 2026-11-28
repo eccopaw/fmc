@@ -74,6 +74,16 @@ button,input,select,textarea{font-family:inherit}
 #hourPanel{margin-bottom:16px}.hourInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hourInputs label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.hourInputs input{width:100%;background:#24282c;color:var(--text);border:1px solid #383e44;padding:8px;font:inherit;border-radius:0}.hourResults{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}.hourResults b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums;font-size:20px}@media(max-width:550px){.hourInputs,.hourResults{grid-template-columns:1fr}}
 .preset-panel{margin:12px 0 0;padding-top:12px;border-top:1px solid #444}.preset-actions{display:flex;gap:8px;flex-wrap:wrap}.preset-panel textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;background:#181818;color:inherit;border:1px solid #555;padding:8px;font:12px monospace;margin-top:8px}.preset-status{font-size:12px;margin-top:6px;min-height:16px}
 .custom-menu button:has(.option-mult){display:flex;justify-content:space-between;align-items:center;gap:24px}.option-mult{color:#a7d9b5;font-variant-numeric:tabular-nums;font-size:0.92em}
+
+#hourPanel input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+#hourPanel input[type="number"]::-webkit-inner-spin-button,
+#hourPanel input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.section-collapse{font:inherit;font-size:17px;line-height:1;width:24px;height:24px;padding:0;flex:none;background:#24282c;color:var(--text);border:1px solid #444b52;cursor:pointer}
+.section-collapse:hover{border-color:var(--mint)}
+.section-heading.is-collapsed{margin-bottom:4px!important}
+[id^="collapse-content-"]:not([hidden]){display:contents}
 </style></head><body><main>
 <div class="head"><div><h1>Fisch Mutation Calculator</h1></div></div>
 <section class="panel" id="hourPanel"><h2>Income Calculator</h2><div class="hourInputs"><label for="durationMinutes">Duration (minutes)<input id="durationMinutes" type="number" min="0" step="any" value="60"></label><label for="catchSeconds">Average time per catch (seconds)<input id="catchSeconds" type="number" min="0.01" step="any" value="10"></label><label for="baseFishValue">Average base fish value (C$)<input id="baseFishValue" type="number" min="0" step="any" value="1000"></label></div><div class="stats hourResults" aria-live="polite"><div class="stat"><b id="hourMoney">—</b><span id="hourMoneyLabel">C$ per hour (after sold)</span></div><div class="stat"><b id="hourCatches">—</b><span id="hourCatchesLabel">Catches per hour</span></div><div class="stat"><b id="hourFish">—</b><span id="hourFishLabel">Fish per hour (including duplicates)</span></div></div></section>
@@ -286,5 +296,20 @@ document.addEventListener('pointerdown',e=>{if(active&&!menu.contains(e.target)&
  const changes=fields.map(e=>{const v=Object.hasOwn(p.settings,e.id)?p.settings[e.id]:defaults.get(e);if(e.type==='checkbox'){if(typeof v!=='boolean')throw Error('Invalid checkbox');}else if(e.tagName==='SELECT'){if(typeof v!=='string'||![...e.options].some(o=>o.value===v))throw Error('Invalid selection');}else{if(typeof v!=='string'||(v===''&&e.type!=='number')||(v!==''&&(!Number.isFinite(Number(v))||(e.min!==''&&Number(v)<Number(e.min))||(e.max!==''&&Number(v)>Number(e.max)))))throw Error('Invalid number');}return [e,v];});
  for(const [e,v] of changes){if(e.type==='checkbox')e.checked=v;else e.value=v;}render();document.dispatchEvent(new Event('change'));status.textContent='Preset imported.';$('presetCopy').hidden=false;
  }catch(e){status.textContent='Invalid or unsupported preset. Check the copied text.';}};
+})();
+</script><script>
+(()=>{
+ let index=0;
+ for(const panel of document.querySelectorAll('section.panel')){
+  for(const heading of [...panel.querySelectorAll(':scope > h2')]){
+   const content=document.createElement('div');content.id='collapse-content-'+(++index);
+   heading.after(content);
+   while(content.nextSibling && !(content.nextSibling.nodeType===1 && content.nextSibling.matches('h2')))content.append(content.nextSibling);
+   const name=heading.textContent.trim();heading.classList.add('section-heading');
+   const button=document.createElement('button');button.type='button';button.className='section-collapse';button.textContent='−';button.setAttribute('aria-expanded','true');button.setAttribute('aria-controls',content.id);button.setAttribute('aria-label','Collapse '+name);button.title='Collapse '+name;
+   heading.append(button);
+   button.addEventListener('click',()=>{content.hidden=!content.hidden;heading.classList.toggle('is-collapsed',content.hidden);button.textContent=content.hidden?'+':'−';button.setAttribute('aria-expanded',String(!content.hidden));button.title=(content.hidden?'Expand ':'Collapse ')+name;button.setAttribute('aria-label',button.title);});
+  }
+ }
 })();
 </script></body></html>
