@@ -270,7 +270,7 @@ function render(preview=false){
  $("affixrow").hidden=!(enabled("starforged")||enabled("crown"));
  function calculatePool(whirlpoolActive,afterCatch=true){
  const bonuses={...added};if(whirlpoolActive)bonuses.Abyssal=(bonuses.Abyssal||0)+20;
- const pool=[...mutations,...extra.filter(m=>bonuses[m.name])].map(m=>({...m,raw:(m.base*scale+(bonuses[m.name]||0))*(crown?1.2:1)*(sharky?1.1:1)*($("gloves").value==="abyssalgauntlets"?1.1:$("gloves").value==="marianas"?1.05:1)*(($("luckytype").value!=="none")&&$("luckytype").value==="mutation"?Number($("luckymult").value):1)}));
+ const pool=[...new Map([...mutations,...extra.filter(m=>bonuses[m.name])].map(m=>[m.name,m])).values()].map(m=>({...m,raw:(m.base*scale+(bonuses[m.name]||0))*(crown?1.2:1)*(sharky?1.1:1)*($("gloves").value==="abyssalgauntlets"?1.1:$("gloves").value==="marianas"?1.05:1)*(($("luckytype").value!=="none")&&$("luckytype").value==="mutation"?Number($("luckymult").value):1)}));
  const rawTotal=pool.reduce((s,m)=>s+m.raw,0);
  if(rid==="wiki217")for(const m of pool)if(m.name==="Seasonal")m.value=({spring:3.5,summer:1,autumn:4,winter:2.5})[season];
  let ordered=pool.map((m,i)=>({...m,i,chance:m.raw})).sort((a,b)=>b.priority-a.priority||b.value-a.value);
