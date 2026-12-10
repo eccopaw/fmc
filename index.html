@@ -622,4 +622,13 @@ if(data.income)g('incomeTab').click();if(data.lockPanel)g('optLockPanel').hidden
 g('minigameSeconds').dispatchEvent(new Event('input',{bubbles:true}));render();for(const id of ['optGoal','optMutation','optAllRods','fractionDisplay'])g(id).dispatchEvent(new Event('change',{bubbles:true}));document.dispatchEvent(new Event('change',{bubbles:true}));status.textContent='Saved settings restored automatically.';}}
 catch(e){status.textContent='Saved settings could not be restored; automatic saving will retry.';}
 restoring=false;save();document.addEventListener('input',schedule);document.addEventListener('change',schedule);document.addEventListener('click',schedule);window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+})();</script><script id="income-autosave">(()=>{
+const key='fisch-income-autosave-v2',g=id=>document.getElementById(id),ids=['durationMinutes','minigameSeconds','betweenSeconds'],rows=g('fishRows');
+let restoring=true;
+const status=document.createElement('div');status.className='muted';status.style.fontSize='11px';g('fishPoolInfo').after(status);
+function save(){if(restoring)return;try{localStorage.setItem(key,JSON.stringify({settings:Object.fromEntries(ids.map(id=>[id,g(id).value])),fish:Array.from(rows.children,r=>Array.from(r.querySelectorAll('input'),e=>e.value))}));status.textContent='Income settings saved locally.';}catch(e){status.textContent='Income settings could not be saved: browser storage unavailable.';}}
+try{const raw=localStorage.getItem(key);if(raw){const d=JSON.parse(raw);for(const id of ids)if(typeof d.settings?.[id]==='string')g(id).value=d.settings[id];if(Array.isArray(d.fish))window.fischRestoreFishPool(d.fish.filter(r=>Array.isArray(r)&&r.length===3));for(const id of ids)g(id).dispatchEvent(new Event('input',{bubbles:true}));}}catch(e){status.textContent='Income settings could not be restored.';}
+restoring=false;save();
+for(const id of ids){g(id).addEventListener('input',save);g(id).addEventListener('change',save);}
+rows.addEventListener('input',save);rows.addEventListener('change',save);new MutationObserver(save).observe(rows,{childList:true});window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 })();</script></body></html>
