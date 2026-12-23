@@ -1261,26 +1261,26 @@ apply();
 #rgPicker input{width:100%;box-sizing:border-box}#rgPicker h3{font-size:12px;color:var(--muted);margin:10px 0 5px;font-weight:600}
 #rgPicker .opts{display:flex;flex-wrap:wrap;gap:5px}#rgPicker .opts button{display:flex;align-items:center;gap:5px;background:#24282c;color:var(--text);border:1px solid #3a4148;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer}#rgPicker .opts button:hover{border-color:var(--mint)}#rgPicker .opts button:disabled{opacity:.4;cursor:default}
 #rodGraph .opts img{width:18px!important;height:18px!important;margin:0!important;object-fit:contain;flex:none}
-#rgCards{display:grid;gap:5px}
-.rgSet{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 32px;gap:6px;align-items:stretch}
+#rgCards{display:grid;gap:5px;overflow-x:auto;padding-bottom:2px}
+.rgSet{display:grid;grid-template-columns:minmax(120px,1fr) repeat(var(--n),minmax(128px,1.3fr)) 32px;gap:6px;align-items:stretch}.rgCell{display:grid;min-width:0;border-left:4px solid var(--c)}.rgHead>div{display:flex;align-items:center;min-height:24px}.rgHead .rm{margin-left:auto;background:none;border:0;color:var(--muted);font:15px/1 sans-serif;cursor:pointer;padding:3px 6px}.rgHead .rm:hover{color:var(--text)}
 .rgSet .nm{display:flex;align-items:center;gap:7px;font-size:13px;min-width:0}.rgSet .nm img{width:20px!important;height:20px!important;margin:0!important;object-fit:contain;flex:none}
-.rgHead{font-size:12px;color:var(--muted);margin-top:4px}.rgHead i,#rgLegend i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px}.o1{background:var(--o1,#26a081)}.o2{background:var(--o2,#d98742)}
+.rgHead{font-size:12px;color:var(--muted);margin-top:4px}.rgHead i,#rgLegend i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px}.o1{background:var(--o1,#26a081)}.o2{background:var(--o2,#d98742)}.o3{background:var(--o3,#5b8def)}.o4{background:var(--o4,#e0559a)}.o5{background:var(--o5,#b59a1f)}.o6{background:var(--o6,#9a6be0)}.o7{background:var(--o7,#3fa9c9)}.o8{background:var(--o8,#c4563f)}
 #rodGraph input.rgColor{appearance:none;-webkit-appearance:none;width:22px;height:22px;padding:0;margin:0 8px 0 0;border:1px solid #6a747d;background:none;cursor:pointer;vertical-align:middle;flex:none}#rodGraph input.rgColor:hover{border-color:var(--text)}
 .rgColor::-webkit-color-swatch-wrapper{padding:0}.rgColor::-webkit-color-swatch{border:0}.rgColor::-moz-color-swatch{border:0}#rgLegend{align-items:center}#rgLegend>span{display:inline-flex;align-items:center}
 .rgSet .val{width:100%;box-sizing:border-box;min-height:34px}.rgSet .toggle{margin:0;box-sizing:border-box;min-height:34px}
 .rgSet .x{display:grid;place-items:center;background:#24282c;border:1px solid #383e44;color:var(--muted);font:16px/1 sans-serif;cursor:pointer;padding:0}.rgSet .x:hover{border-color:#ad747a;color:var(--text)}
 #rgLegend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin:8px 0 4px}#rgLegend span{overflow-wrap:anywhere}#rgSummary{margin:0 0 10px}
-.rgLine{display:grid;grid-template-columns:42px minmax(110px,190px) minmax(0,1fr) 104px 58px;gap:8px;align-items:center;height:44px;font-size:13px;font-variant-numeric:tabular-nums}.rgLine.one{height:28px}.rgLine:hover{background:#262b2f}
+.rgLine{display:grid;grid-template-columns:42px minmax(110px,190px) minmax(0,1fr) 104px 58px;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}.rgLine:hover{background:#262b2f}
 .rgLine .rk{color:var(--muted);font-size:12px;text-align:right}.rgLine .rn{display:flex;align-items:center;gap:6px;min-width:0}.rgLine .rn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rgLine .rn img{width:22px;height:22px;margin:0;object-fit:contain;flex:none}.rgLine.me .rn span{font-weight:700}.rgLine.me .rn span::after{content:' · equipped';font-weight:400;color:var(--muted);font-size:11px}
-.rgPlot{position:relative;height:100%;background:repeating-linear-gradient(90deg,#30353a 0 1px,transparent 1px var(--step,20%))}.rgBar{position:absolute;left:0;top:6px;height:15px;min-width:1px}.rgBar.o2{top:23px}
+.rgPlot{position:relative;height:100%;background:repeating-linear-gradient(90deg,#30353a 0 1px,transparent 1px var(--step,20%))}.rgBar{position:absolute;left:0;top:6px;height:15px;min-width:1px}
 .rgLine .vl{text-align:right;white-space:nowrap;line-height:17px;color:var(--muted)}.rgLine .vl div.win,.rgLine.one .vl div{color:var(--text)}.rgLine .vl div.win{font-weight:600}
 .rgLine .su{background:#24282c;color:var(--text);border:1px solid #444b52;font:12px sans-serif;height:24px;padding:0;cursor:pointer}.rgLine .su:hover,.rgLine .su[aria-expanded=true]{border-color:var(--mint)}
-.rgSetups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:#191c1f;border:1px solid var(--line);padding:12px;margin:4px 0 10px}.rgSetups>div{min-width:0}.rgSetups .wide{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.rgSetups{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:12px;background:#191c1f;border:1px solid var(--line);padding:12px;margin:4px 0 10px}.rgSetups>div{min-width:0}.rgSetups .wide{grid-column:1/-1;font-size:12px;color:var(--muted)}
 .rgSetups label.toggle{margin:0;justify-self:start;gap:14px}.rgSetups>div:only-of-type{grid-column:1/-1}.rgSetups h3{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px}.rgSetups h3 i{width:12px;height:12px;flex:none}.rgSetups h3 span{flex:1;min-width:0;overflow-wrap:anywhere}.rgSetups h3 b{color:#ffda81;font-weight:600}
 .rgSetups textarea{width:100%;box-sizing:border-box;background:#222;color:var(--text);border:1px solid var(--line);padding:8px;margin:8px 0;font:12px/1.5 monospace;resize:vertical}.rgSetups .row{margin:0!important}
 #rgAxis{height:20px!important;color:var(--muted);font-size:11px;position:sticky;top:0;background:var(--panel);z-index:1}#rgAxis:hover{background:var(--panel)}#rgAxis .ax{position:relative;height:100%}#rgAxis .ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}#rgAxis .ax span:first-child{transform:none}
 #rgTip{position:fixed;z-index:20;pointer-events:none;background:#111416;border:1px solid #4a525a;padding:8px 10px;font-size:12px;line-height:1.6;max-width:280px;font-variant-numeric:tabular-nums}#rgTip[hidden]{display:none}#rgTip b{display:block}
-@media(max-width:600px){.rgSetups{grid-template-columns:minmax(0,1fr)}.rgSet{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px}.rgSet .nm{grid-column:1/-1}.rgHead .nm{display:none}#rodGraph{margin-top:-10px}#rgAxis .ax span:not(:nth-child(4n+1)){display:none}#rgAxis .ax{font-size:10px}.rgLine{grid-template-columns:26px 88px minmax(0,1fr) 78px 46px;gap:5px;font-size:12px}#rgCards{grid-template-columns:1fr}.calculator-tabs button{padding:10px 5px!important;font-size:13px!important}}
+@media(max-width:600px){.rgSetups{grid-template-columns:minmax(0,1fr)}.rgSet{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:6px}.rgSet .nm{grid-column:1/2;order:-2;min-height:30px}.rgSet .x{order:-1;width:30px;justify-self:end}.rgHead .nm{display:none}#rodGraph{margin-top:-10px}#rgAxis .ax span:not(:nth-child(4n+1)){display:none}#rgAxis .ax{font-size:10px}.rgLine{grid-template-columns:26px 88px minmax(0,1fr) 78px 46px;gap:5px;font-size:12px}#rgCards{grid-template-columns:1fr}.calculator-tabs button{padding:10px 5px!important;font-size:13px!important}}
 </style><section id="rodGraph" role="tabpanel" aria-labelledby="graphTab" hidden>
 <section class="panel"><h2>Rod Graph</h2>
 <div class="rgModes"><span>Each rod uses</span><div class="seg" role="group" aria-label="Settings each rod uses"><button type="button" data-base="current">My current settings</button><button type="button" data-base="ranked">Its Rank Best settings</button><button type="button" data-base="best">Best setup for each option</button></div><button type="button" class="btn" id="rgRank">Run Rank Best</button><button type="button" class="btn" id="rgStop" hidden>Stop</button></div><progress id="rgProgress" max="1" value="0" hidden></progress>
@@ -1288,9 +1288,9 @@ apply();
 <div class="rgModes"><span>Show</span><div class="seg" role="group" aria-label="Show money as"><button type="button" data-metric="mult">Multiplier</button><button type="button" data-metric="hour">C$ per hour</button></div></div>
 <p class="note" id="rgNote"></p></section>
 <section class="panel"><h2>What to compare</h2>
-<p class="note">Pick something different for Option 1 and Option 2. Each rod gets a bar for both. Click a color square to change it.</p>
+<p class="note">Pick something different for each option. Every rod gets a bar for each one. Click a color square to change it.</p>
 <div id="rgCards"></div>
-<div class="row"><button type="button" class="btn" id="rgAdd" aria-expanded="false" aria-controls="rgPicker">+ Add setting</button><button type="button" class="btn" id="rgSwap">Swap options</button><button type="button" class="btn" id="rgClear">Remove all</button><button type="button" class="btn" id="rgColors" hidden>Reset colors</button></div>
+<div class="row"><button type="button" class="btn" id="rgAdd" aria-expanded="false" aria-controls="rgPicker">+ Add setting</button><button type="button" class="btn" id="rgMore">+ Add option</button><button type="button" class="btn" id="rgSwap">Swap options</button><button type="button" class="btn" id="rgClear">Remove all</button><button type="button" class="btn" id="rgColors" hidden>Reset colors</button></div>
 <div id="rgPicker" hidden><input type="search" id="rgFind" placeholder="Search every setting…" aria-label="Search settings"><div id="rgGroups"></div></div></section>
 <section class="panel"><div class="row"><label class="f">Show <select id="rgTop"><option value="10">Top 10</option><option value="25">Top 25</option><option value="50">Top 50</option><option value="100">Top 100</option><option value="0">All rods</option></select></label>
 <label class="f">Sort <select id="rgSort"><option value="high">Highest first</option><option value="low">Lowest first</option><option value="gain">Biggest difference</option><option value="az">Name A–Z</option></select></label>
@@ -1301,9 +1301,10 @@ const g=id=>document.getElementById(id),page=g('rodGraph'),nav=document.querySel
 const KEY='fisch-rod-graph-v2',settings=window.fischSettingList(),byId=new Map(settings.map(s=>[s.id,s])),rodSelect=g('rod');
 // One combined choice, so a regular enchant can be compared with a Sovereign one.
 {const pick=(id,tag)=>byId.get(id).options.filter(o=>o.value!=='none').map(o=>({value:id+':'+o.value,text:o.text,tag})),any={id:'anyEnchant',name:'Enchantment',group:'Equipment',type:'select',options:[{value:'none',text:'None',tag:''},...pick('enchant','Regular'),...pick('sovereignEnchant','Sovereign')],rod:null,rodName:null};settings.unshift(any);byId.set(any.id,any);}
-let ui={metric:'mult',base:'current',top:'25',sort:'high',added:[{id:'anyEnchant',v:['sovereignEnchant:starforged','sovereignEnchant:crown']}]},rows=[],timer=0;
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ui={...ui,...s};ui.added=(s.added||[]).filter(a=>byId.has(a.id)&&Array.isArray(a.v)&&a.v.length===2);}}catch{}
-const DEFAULT_COLORS=['#26a081','#d98742'];if(!Array.isArray(ui.colors)||ui.colors.length!==2||!ui.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)))ui.colors=[...DEFAULT_COLORS];
+let ui={metric:'mult',base:'current',top:'25',sort:'high',n:2,added:[{id:'anyEnchant',v:['sovereignEnchant:starforged','sovereignEnchant:crown']}]},rows=[],timer=0;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ui={...ui,...s};ui.added=(s.added||[]).filter(a=>byId.has(a.id)&&Array.isArray(a.v)&&a.v.length===ui.n);}}catch{}
+const DEFAULT_COLORS=['#26a081', '#d98742', '#5b8def', '#e0559a', '#b59a1f', '#9a6be0', '#3fa9c9', '#c4563f'],MAX=DEFAULT_COLORS.length;ui.n=Math.min(MAX,Math.max(1,Math.round(ui.n)||2));
+if(!Array.isArray(ui.colors))ui.colors=[];ui.colors=DEFAULT_COLORS.map((c,n)=>/^#[0-9a-f]{6}$/i.test(ui.colors[n])?ui.colors[n]:c);const all=()=>Array.from({length:ui.n},(_,n)=>n);
 const applyColors=()=>{ui.colors.forEach((c,n)=>{page.style.setProperty('--o'+(n+1),c);page.querySelectorAll('.rgColor[data-n="'+n+'"]').forEach(i=>{if(i.value!==c)i.value=c;});});g('rgColors').hidden=ui.colors.every((c,n)=>c===DEFAULT_COLORS[n]);};
 const colorPicker=n=>{const i=document.createElement('input');i.type='color';i.className='rgColor';i.dataset.n=n;i.value=ui.colors[n];i.title='Choose the color for option '+(n+1);i.setAttribute('aria-label',i.title);i.oninput=()=>{ui.colors[n]=i.value;applyColors();save();};return i;};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ui));}catch{}};
@@ -1352,12 +1353,12 @@ function withOption(base,n){
  return state;
 }
 // Legend names come from whatever differs between the two options.
-const differing=()=>ui.added.filter(a=>String(a.v[0])!==String(a.v[1]));
+const differing=()=>ui.added.filter(a=>a.v.some(x=>String(x)!==String(a.v[0])));
 function optionName(n){
  const list=differing().map(a=>{const s=byId.get(a.id),v=a.v[n];if(s.type==='checkbox')return (v?'':'No ')+s.name;if(!s.options)return s.name+' '+v;if(v==='none')return 'No '+s.name.toLowerCase();const text=s.options.find(o=>o.value===v)?.text||v;return s.rod||/^\W*\w{1,3}\W*$/.test(text)?s.name+': '+text:text;});
  return list.join(' + ')||'Your setup';
 }
-const paired=()=>differing().length>0;
+const paired=()=>differing().length>0,bars=()=>paired()?all():[0];
 /* best setup for each option: a full search per option with its choices locked in */
 const INCOME=['minigameSeconds','betweenSeconds','baseFishValue','extraBaseRatio','pufferRatio'],BEST='fisch-graph-best-v1';
 function forcedFor(n){
@@ -1369,15 +1370,15 @@ function forcedFor(n){
 }
 const sigOf=n=>JSON.stringify(forcedFor(n)),found=new Map();let job=null;
 try{for(const [sig,d] of JSON.parse(localStorage.getItem(BEST))||[]){const m=new Map(Object.entries(d.rods).map(([id,x])=>[id,{...d.base,...x}]));found.set(sig,{map:m,key:d.key,partial:d.partial});}}catch{}
-function keepFound(){while(found.size>4)found.delete(found.keys().next().value);
- try{localStorage.setItem(BEST,JSON.stringify([...found].slice(-2).map(([sig,f])=>{const base=f.map.values().next().value||{};return [sig,{key:f.key,partial:f.partial,base,rods:Object.fromEntries([...f.map].map(([id,st])=>[id,Object.fromEntries(Object.entries(st).filter(([k,v])=>base[k]!==v))]))}];})));}catch{}}
+function keepFound(){while(found.size>16)found.delete(found.keys().next().value);
+ try{localStorage.setItem(BEST,JSON.stringify([...found].slice(-MAX).map(([sig,f])=>{const base=f.map.values().next().value||{};return [sig,{key:f.key,partial:f.partial,base,rods:Object.fromEntries([...f.map].map(([id,st])=>[id,Object.fromEntries(Object.entries(st).filter(([k,v])=>base[k]!==v))]))}];})));}catch{}}
 async function findBest(fresh){
  if(job||window.fischSearchBusy())return;
- const list=(paired()?[0,1]:[0]).map(n=>({n,sig:sigOf(n)})).filter(x=>fresh||!found.has(x.sig)||found.get(x.sig).partial||found.get(x.sig).key!==window.fischSearchKey());
+ const list=bars().map(n=>({n,sig:sigOf(n)})).filter(x=>fresh||!found.has(x.sig)||found.get(x.sig).partial||found.get(x.sig).key!==window.fischSearchKey());
  if(!list.length){draw();return;}
  const key=window.fischSearchKey(),order=[...(window.fischRankedSetups?.keys()||[])];
  for(const [i,x] of list.entries()){
-  const seeds=[window.fischRankedSetups,...[0,1].map(n=>found.get(sigOf(n))?.map)].filter(Boolean);
+  const seeds=[window.fischRankedSetups,...bars().map(n=>found.get(sigOf(n))?.map)].filter(Boolean);
   job={...forcedFor(x.n),order:rows.length?[...rows].sort((a,b)=>best(b)-best(a)).map(q=>q.id):order,seeds,label:optionName(x.n),at:i,of:list.length,done:0,onProgress(d){this.done=d;progress();}};
   progress();const mine=job;await window.fischRunJob(mine);
   const old=found.get(x.sig);if(mine.result?.size&&!(mine.stopped&&old&&!old.partial))found.set(x.sig,{map:mine.result,key,partial:mine.stopped});
@@ -1391,7 +1392,7 @@ function progress(){
  g('rgBaseNote').textContent='Finding the best setup for every rod with '+job.label+' · '+job.done+' / '+total+' rods'+(job.of>1?' · search '+(job.at+1)+' of '+job.of:'');
 }
 g('rgStop').onclick=()=>window.fischStopSearch();
-const ready=()=>(paired()?[0,1]:[0]).map(n=>found.get(sigOf(n)));
+const ready=()=>bars().map(n=>found.get(sigOf(n)));
 function compute(){
  const live=[...document.querySelectorAll('main input[id],main select[id]')],now=Object.fromEntries(live.map(e=>[e.id,read(e)]));
  const index=new Map([...document.querySelectorAll('main [id]')].map(e=>[e.id,window.fischRankField(e)])),fields=live.map(e=>[e.id,index.get(e.id)]);
@@ -1410,10 +1411,10 @@ function compute(){
   if(sets){
    if(sets.some(f=>!f?.map.has(o.value)))continue;
    const at=n=>evaluate({...now,...sets[n].map.get(o.value),...forcedFor(n).income,...Object.fromEntries(INCOME.filter(k=>!(k in forcedFor(n).income)).map(k=>[k,now[k]])),rod:o.value});
-   out.push({id:o.value,name:o.textContent,a:at(0),b:sets.length>1?at(1):null});continue;
+   out.push({id:o.value,name:o.textContent,r:sets.map((_,n)=>at(n))});continue;
   }
   const base={...now,...(ranked?ranked.get(o.value):{}),rod:o.value};
-  out.push({id:o.value,name:o.textContent,a:evaluate(withOption(base,0)),b:paired()?evaluate(withOption(base,1)):null});
+  out.push({id:o.value,name:o.textContent,r:bars().map(n=>evaluate(withOption(base,n)))});
  }
  return out;
 }
@@ -1422,8 +1423,8 @@ const money=n=>'C$ '+(n>=1e12?(n/1e12).toFixed(2)+'T':n>=1e9?(n/1e9).toFixed(2)+
 const show=(v,m=ui.metric)=>!Number.isFinite(v)?'—':m==='mult'?v.toFixed(3)+'×':money(v);
 const short=v=>ui.metric==='mult'?Number(v.toPrecision(4))+'×':money(v).replace(/(\.\d*?)0+(?=[KMBT]$)/,'$1').replace(/\.(?=[KMBT]$)/,'');
 function niceStep(max){const raw=max/5,p=10**Math.floor(Math.log10(raw)),f=raw/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;}
-const val=(r,k)=>Number.isFinite(r[k]?.[ui.metric])?r[k][ui.metric]:-1,best=r=>Math.max(val(r,'a'),val(r,'b'));
-const gap=r=>{const lo=Math.min(val(r,'a'),val(r,'b')),hi=best(r);return r.b&&lo>0?hi/lo-1:0;},same=r=>gap(r)<1e-9;
+const val=(r,n)=>Number.isFinite(r.r[n]?.[ui.metric])?r.r[n][ui.metric]:-1,vals=r=>r.r.map((_,n)=>val(r,n)),best=r=>Math.max(...vals(r)),near=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a));
+const gap=r=>{const lo=Math.min(...vals(r));return r.r.length>1&&lo>0?best(r)/lo-1:0;},same=r=>near(best(r),Math.min(...vals(r))),wins=(r,n)=>r.r.length>1&&!same(r)&&near(val(r,n),best(r));
 function pickRows(){
  const q=g('rgSearch').value.trim().toLowerCase(),ordered=[...rows].sort((a,b)=>best(b)-best(a)||a.name.localeCompare(b.name));let place=1;
  ordered.forEach((r,i)=>{if(i&&Math.abs(best(r)-best(ordered[i-1]))>1e-9*Math.max(1,Math.abs(best(r))))place=i+1;r.rank=place;});
@@ -1434,19 +1435,19 @@ function pickRows(){
 }
 let openRod=null,hideSell=false;
 function setupPanel(r){
- const box=document.createElement('div');box.className='rgSetups';
- for(const [k,n] of [['a',0],['b',1]]){
-  if(!r[k]?.state)continue;const st=r[k].state,col=document.createElement('div'),h=document.createElement('h3'),i=document.createElement('i'),t=document.createElement('span'),b=document.createElement('b'),area=document.createElement('textarea'),row=document.createElement('div'),copy=document.createElement('button'),load=document.createElement('button');
-  i.className='o'+(n+1);t.textContent=optionName(n);b.textContent=show(r[k][ui.metric]);h.append(i,t,b);
+ const box=document.createElement('div');box.className='rgSetups';box.style.setProperty('--cols',Math.min(3,r.r.length));
+ for(const n of r.r.keys()){
+  if(!r.r[n].state)continue;const st=r.r[n].state,col=document.createElement('div'),h=document.createElement('h3'),i=document.createElement('i'),t=document.createElement('span'),b=document.createElement('b'),area=document.createElement('textarea'),row=document.createElement('div'),copy=document.createElement('button'),load=document.createElement('button');
+  i.className='o'+(n+1);t.textContent=optionName(n);b.textContent=show(r.r[n][ui.metric]);h.append(i,t,b);
   area.readOnly=true;area.rows=10;area.value=window.fischSummaryFor(st,hideSell);area.setAttribute('aria-label','Setup summary for '+r.name+' with '+optionName(n));
   copy.type=load.type='button';copy.className=load.className='btn';copy.textContent='Copy Summary';load.textContent='Load into calculator';load.title='Replaces your current calculator settings with this setup';row.className='row';row.append(copy,load);
   copy.onclick=async()=>{area.focus();area.select();try{await navigator.clipboard.writeText(area.value);}catch{document.execCommand('copy');}copy.textContent='Copied';setTimeout(()=>{copy.textContent='Copy Summary';},1500);};
   load.onclick=()=>{window.fischLoadSetup(st);load.textContent='Loaded';};
   col.append(h,window.fischSetupChips(st),area,row);box.append(col);
  }
- if(r.b?.state){
-  const diff=settings.filter(s=>s.id!=='anyEnchant'&&r.a.state[s.id]!==undefined&&String(r.a.state[s.id])!==String(r.b.state[s.id])).map(s=>s.name),d=document.createElement('div');
-  d.className='wide';d.textContent=diff.length?'Different between the two: '+diff.join(', '):'Both setups are the same.';box.append(d);
+ if(r.r.length>1&&r.r.every(x=>x.state)){
+  const diff=settings.filter(s=>s.id!=='anyEnchant'&&r.r[0].state[s.id]!==undefined&&r.r.some(x=>String(x.state[s.id])!==String(r.r[0].state[s.id]))).map(s=>s.name),d=document.createElement('div');
+  d.className='wide';d.textContent=diff.length?'Different between them: '+diff.join(', '):'All the setups are the same.';box.append(d);
  }
  const l=document.createElement('label'),c=document.createElement('input'),w=document.createElement('span'),q=document.createElement('strong');l.className='toggle';q.textContent='Hide Sell Multipliers';w.append(q);c.type='checkbox';c.checked=hideSell;c.onchange=()=>{hideSell=c.checked;paint();};l.append(w,c);box.append(l);
  return box;
@@ -1462,9 +1463,10 @@ function paint(){
   axis.append(cell(''),cell(''),ax,cell(''),cell(''));frag.append(axis);
  }
  for(const r of shown){
-  const el=line((r.id===rodSelect.value?'me ':'')+(r.b?'':'one')),nm=cell('rn'),label=document.createElement('span'),plot=cell('rgPlot'),values=cell('vl');
+  const el=line((r.id===rodSelect.value?'me ':'')+(r.r.length>1?'':'one')),nm=cell('rn'),label=document.createElement('span'),plot=cell('rgPlot'),values=cell('vl');
   label.textContent=r.name;nm.append(label);window.fischPresetIcon(nm,'rod',r.id,r.name);plot.style.setProperty('--step',100*step/max+'%');
-  for(const [k,c] of [['a','o1'],['b','o2']]){if(!r[k])continue;const bar=cell('rgBar '+c);bar.style.width=Math.max(0,100*val(r,k)/max)+'%';plot.append(bar);values.append(cell(!same(r)&&val(r,k)===best(r)?'win':'',show(r[k][m])));}
+  el.style.height=r.r.length*17+(r.r.length>1?10:11)+'px';
+  for(const n of r.r.keys()){const bar=cell('rgBar o'+(n+1));bar.style.top=6+n*17+'px';bar.style.width=Math.max(0,100*val(r,n)/max)+'%';plot.append(bar);values.append(cell(wins(r,n)?'win':'',show(r.r[n][m])));}
   el.append(cell('rk','#'+r.rank),nm,plot,values);el.dataset.rod=r.id;
   const su=document.createElement('button');su.type='button';su.className='su';su.textContent='Setup';su.setAttribute('aria-label','Show setup for '+r.name);su.setAttribute('aria-expanded',String(openRod===r.id));su.onclick=()=>{openRod=openRod===r.id?null:r.id;paint();};el.append(su);frag.append(el);
   if(openRod===r.id)frag.append(setupPanel(r));
@@ -1472,8 +1474,8 @@ function paint(){
  if(!shown.length)frag.append(cell('note',!rows.length?ui.base==='best'?(job?'Searching…':'Press Find best setups to see this graph.'):g('rankBest').disabled?'Ranking rods…':'Run Rank Best to see this graph.':'No rods match.'));
  chart.replaceChildren(frag);
  const legend=g('rgLegend');legend.replaceChildren();
- for(const n of paired()?[0,1]:[0]){const el=document.createElement('span');el.append(colorPicker(n),optionName(n));legend.append(el);}
- let text='';if(paired()&&rows.length){const tie=rows.filter(same).length,one=rows.filter(r=>!same(r)&&val(r,'a')>val(r,'b')).length,two=rows.length-tie-one;text=optionName(0)+' is better on '+one+' rods · '+optionName(1)+' is better on '+two+(tie?' · same on '+tie:'');}
+ for(const n of bars()){const el=document.createElement('span');el.append(colorPicker(n),optionName(n));legend.append(el);}
+ let text='';if(paired()&&rows.length){const tie=rows.filter(same).length;text='Best on: '+bars().map(n=>optionName(n)+' '+rows.filter(r=>wins(r,n)).length+' rods').join(' · ')+(tie?' · all the same '+tie:'');}
  g('rgSummary').textContent=text;
 }
 function draw(){
@@ -1493,22 +1495,24 @@ function draw(){
 }
 const redraw=()=>{clearTimeout(timer);timer=setTimeout(draw,60);};
 /* settings */
+// The next choice no other option uses yet.
+const unused=(s,v)=>s.options.find(o=>o.value!=='none'&&!v.includes(o.value))?.value??s.options.find(o=>!v.includes(o.value))?.value??v[v.length-1];
 function cards(){
- const box=g('rgCards');box.replaceChildren();
- if(ui.added.length){const h=document.createElement('div');h.className='rgSet rgHead';const c=[document.createElement('div'),document.createElement('div'),document.createElement('div')];c[0].className='nm';c[0].textContent='Setting';[1,2].forEach(n=>c[n].append(colorPicker(n-1),'Option '+n));h.append(...c);box.append(h);}
+ const box=g('rgCards');box.replaceChildren();box.style.setProperty('--n',ui.n);
+ if(ui.added.length){const h=document.createElement('div');h.className='rgSet rgHead';const c=document.createElement('div');c.className='nm';c.textContent='Setting';h.append(c);all().forEach(n=>{const d=document.createElement('div');d.append(colorPicker(n),'Option '+(n+1));if(ui.n>2){const x=document.createElement('button');x.type='button';x.className='rm';x.textContent='×';x.title='Remove option '+(n+1);x.setAttribute('aria-label',x.title);x.onclick=()=>{ui.n--;ui.added.forEach(a=>a.v.splice(n,1));ui.colors.push(...ui.colors.splice(n,1));save();cards();applyColors();redraw();};d.append(x);}h.append(d);});box.append(h);}
  for(const a of ui.added){
   const s=byId.get(a.id),row=document.createElement('div'),nm=document.createElement('div'),t=document.createElement('span'),x=document.createElement('button');row.className='rgSet';nm.className='nm';t.textContent=s.name;nm.append(t);icon(nm,s,'');row.append(nm);
-  [0,1].forEach(n=>{
+  all().forEach(n=>{const cellBox=document.createElement('div');cellBox.className='rgCell';cellBox.style.setProperty('--c','var(--o'+(n+1)+')');row.append(cellBox);
    const label=s.name+', option '+(n+1);
-   if(s.type==='checkbox'){const l=document.createElement('label'),w=document.createElement('span'),st=document.createElement('strong'),c=document.createElement('input');l.className='toggle';c.type='checkbox';c.checked=a.v[n];c.setAttribute('aria-label',label);st.textContent=c.checked?'On':'Off';w.append(st);c.onchange=()=>{a.v[n]=c.checked;st.textContent=c.checked?'On':'Off';save();redraw();};l.append(w,c);row.append(l);return;}
+   if(s.type==='checkbox'){const l=document.createElement('label'),w=document.createElement('span'),st=document.createElement('strong'),c=document.createElement('input');l.className='toggle';c.type='checkbox';c.checked=a.v[n];c.setAttribute('aria-label',label);st.textContent=c.checked?'On':'Off';w.append(st);c.onchange=()=>{a.v[n]=c.checked;st.textContent=c.checked?'On':'Off';save();redraw();};l.append(w,c);cellBox.append(l);return;}
    const v=document.createElement(s.options?'select':'input');v.className='val';v.setAttribute('aria-label',label);
    if(s.options){const parts=new Map();for(const o of s.options){let to=v;if(o.tag){to=parts.get(o.tag);if(!to){to=document.createElement('optgroup');to.label=o.tag;parts.set(o.tag,to);v.append(to);}}to.append(new Option(o.text,o.value));}}
    else{v.type='number';if(s.min!=='')v.min=s.min;if(s.max!=='')v.max=s.max;v.step=s.step||'any';}
-   v.value=a.v[n];v.oninput=()=>{let z=v.value;if(!s.options){if(z===''||!Number.isFinite(Number(z)))return;if(s.max!=='')z=Math.min(Number(z),Number(s.max));if(s.min!=='')z=Math.max(Number(z),Number(s.min));}a.v[n]=String(z);save();redraw();};v.onchange=()=>{v.value=a.v[n];};row.append(v);
+   v.value=a.v[n];v.oninput=()=>{let z=v.value;if(!s.options){if(z===''||!Number.isFinite(Number(z)))return;if(s.max!=='')z=Math.min(Number(z),Number(s.max));if(s.min!=='')z=Math.max(Number(z),Number(s.min));}a.v[n]=String(z);save();redraw();};v.onchange=()=>{v.value=a.v[n];};cellBox.append(v);
   });
   x.type='button';x.className='x';x.textContent='×';x.title='Remove';x.setAttribute('aria-label','Remove '+s.name);x.onclick=()=>{ui.added=ui.added.filter(b=>b!==a);save();cards();groups();redraw();};row.append(x);box.append(row);
  }
- for(const id of ['rgSwap','rgClear'])g(id).disabled=!ui.added.length;
+ g('rgClear').disabled=g('rgSwap').disabled=!ui.added.length;g('rgSwap').hidden=ui.n!==2;g('rgMore').disabled=ui.n>=MAX||!ui.added.length;g('rgMore').title=ui.n>=MAX?'Up to '+MAX+' options':'';
 }
 function icon(el,s,value){
  if(s.rod){window.fischPresetIcon(el,'rod',s.rod,s.rodName);if(el.querySelector('img'))return;}
@@ -1523,16 +1527,17 @@ function groups(){
   const h=document.createElement('h3'),o=document.createElement('div');h.textContent=cat;o.className='opts';
   for(const s of list){const b=document.createElement('button'),t=document.createElement('span');b.type='button';t.textContent=s.name;b.append(t);if(s.rodName)b.title=s.rodName;icon(b,s,'');b.disabled=ui.added.some(a=>a.id===s.id);
    b.onclick=()=>{
-    let v;if(s.type==='checkbox')v=[true,false];
-    else if(s.options){const cur=s.id==='anyEnchant'?'none':String(read(g(s.id))),rest=s.options.map(x=>x.value).filter(x=>x!=='none'&&x!==cur);v=cur==='none'?[rest[0]??cur,rest[1]??'none']:[cur,rest[0]??cur];}
-    else{const cur=String(read(g(s.id)));v=[cur,s.max!==''&&cur!==s.max?s.max:s.min!==''?s.min:cur];}
+    let v=[];if(s.type==='checkbox')v=all().map(n=>n===0);
+    else if(s.options){const cur=s.id==='anyEnchant'?'none':String(read(g(s.id)));if(cur!=='none')v.push(cur);while(v.length<ui.n)v.push(unused(s,v));}
+    else{const cur=String(read(g(s.id)));v=all().map(n=>n===0?cur:s.max!==''&&cur!==s.max?s.max:s.min!==''?s.min:cur);}
     ui.added.push({id:s.id,v});save();cards();groups();redraw();};o.append(b);}
   box.append(h,o);
  }
  if(!box.children.length)box.textContent='No settings match.';
 }
 g('rgAdd').onclick=()=>{const p=g('rgPicker');p.hidden=!p.hidden;g('rgAdd').setAttribute('aria-expanded',String(!p.hidden));g('rgAdd').textContent=p.hidden?'+ Add setting':'Done adding';if(!p.hidden){groups();g('rgFind').focus();}};
-g('rgFind').oninput=groups;g('rgSwap').onclick=()=>{for(const a of ui.added)a.v.reverse();save();cards();redraw();};
+g('rgFind').oninput=groups;g('rgMore').onclick=()=>{if(ui.n>=MAX)return;ui.n++;ui.added.forEach((a,i)=>{const s=byId.get(a.id),last=a.v[a.v.length-1];a.v.push(i===0&&s.options?unused(s,a.v):last);});save();cards();applyColors();redraw();};
+g('rgSwap').onclick=()=>{for(const a of ui.added)a.v.reverse();save();cards();redraw();};
 g('rgClear').onclick=()=>{ui.added=[];save();cards();groups();redraw();};
 const segs=[...page.querySelectorAll('[data-metric]')],seg=()=>segs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===ui.metric)));
 segs.forEach(b=>b.onclick=()=>{ui.metric=b.dataset.metric;seg();save();draw();});seg();
@@ -1544,20 +1549,21 @@ new MutationObserver(redraw).observe(g('rankHeading'),{childList:true});new Muta
 document.addEventListener('change',e=>{if(!page.contains(e.target)&&!job)redraw();});
 /* tooltip */
 const tip=g('rgTip');g('rgChart').addEventListener('pointermove',e=>{const el=e.target.closest('[data-rod]'),r=el&&shown.find(x=>x.id===el.dataset.rod);if(!r){tip.hidden=true;return;}
- const lines=[];for(const [k,n] of [['a',0],['b',1]])if(r[k])lines.push(optionName(n)+': '+show(r[k].mult,'mult')+' · '+show(r[k].hour,'hour')+'/h');if(r.b)lines.push(same(r)?'Both are the same':optionName(val(r,'a')>val(r,'b')?0:1)+' is '+(gap(r)*100).toFixed(1)+'% better');
+ const lines=r.r.map((x,n)=>optionName(n)+': '+show(x.mult,'mult')+' · '+show(x.hour,'hour')+'/h');
+ if(r.r.length>1){const rank=[...r.r.keys()].sort((a,b)=>val(r,b)-val(r,a)),lead=val(r,rank[0]),next=val(r,rank[1]);lines.push(same(r)?'All the same':near(lead,next)?'Tied for best: '+rank.filter(n=>wins(r,n)).map(optionName).join(', '):optionName(rank[0])+' is best'+(next>0?', '+((lead/next-1)*100).toFixed(1)+'% ahead of '+optionName(rank[1]):''));}
  tip.replaceChildren();const b=document.createElement('b');b.textContent=r.name;tip.append(b);for(const l of lines){const d=document.createElement('div');d.textContent=l;tip.append(d);}
  tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+'px';tip.style.top=Math.max(8,Math.min(e.clientY+14,innerHeight-h-8))+'px';});
 g('rgChart').addEventListener('pointerleave',()=>{tip.hidden=true;});
 /* image */
 g('rgSave').onclick=()=>{
- if(!shown.length)return;const two=paired(),RH=two?44:30,W=1100,H=shown.length*RH+126,k=H>7000?1:2,c=document.createElement('canvas'),x=c.getContext('2d'),m=ui.metric,L=300,R=W-130;
+ if(!shown.length)return;const two=paired(),RH=two?ui.n*17+10:30,W=1100,m0=document.createElement('canvas').getContext('2d');m0.font='14px sans-serif';const spots=[];let lx=20,ly=57;for(const n of bars()){const w=Math.min(m0.measureText(optionName(n)).width,W-80)+46;if(lx>20&&lx+w>W-10){lx=20;ly+=24;}spots.push([n,lx,ly]);lx+=w;}const TOP=ly-57,H=shown.length*RH+126+TOP,k=H>7000?1:2,c=document.createElement('canvas'),x=c.getContext('2d'),m=ui.metric,L=300,R=W-130;
  c.width=W*k;c.height=H*k;x.scale(k,k);x.fillStyle='#1c1f22';x.fillRect(0,0,W,H);x.textBaseline='middle';x.fillStyle='#e8eaed';x.font='600 20px sans-serif';
- x.fillText(m==='mult'?'Income multiplier per catch by rod':'C$ per hour by rod',20,28);x.font='14px sans-serif';let lx=20;for(const n of two?[0,1]:[0]){x.fillStyle=ui.colors[n];x.fillRect(lx,50,12,12);x.fillStyle='#e8eaed';x.fillText(optionName(n),lx+19,57,W/2-60);lx+=Math.min(x.measureText(optionName(n)).width,W/2-60)+46;}
- for(let v=0;v<=scale.max+scale.step*1e-6;v+=scale.step){const px=L+(R-L)*v/scale.max;x.fillStyle='#30353a';x.fillRect(px,96,1,H-108);x.fillStyle='#a2a7ae';x.textAlign='center';x.font='11px sans-serif';x.fillText(short(v),px,86);}
+ x.fillText(m==='mult'?'Income multiplier per catch by rod':'C$ per hour by rod',20,28);x.font='14px sans-serif';for(const [n,px,py] of spots){x.fillStyle=ui.colors[n];x.fillRect(px,py-7,12,12);x.fillStyle='#e8eaed';x.fillText(optionName(n),px+19,py,W-80);}x.translate(0,TOP);
+ for(let v=0;v<=scale.max+scale.step*1e-6;v+=scale.step){const px=L+(R-L)*v/scale.max;x.fillStyle='#30353a';x.fillRect(px,96,1,H-108-TOP);x.fillStyle='#a2a7ae';x.textAlign='center';x.font='11px sans-serif';x.fillText(short(v),px,86);}
  shown.forEach((r,i)=>{const y=104+i*RH,mid=y+RH/2-2;x.textAlign='right';x.fillStyle='#a2a7ae';x.font='12px sans-serif';x.fillText('#'+r.rank,52,mid);
   const im=g('rgChart').querySelector('[data-rod="'+CSS.escape(r.id)+'"] img');if(im?.naturalWidth){const f=Math.min(24/im.naturalWidth,24/im.naturalHeight);x.drawImage(im,72-im.naturalWidth*f/2,mid-im.naturalHeight*f/2,im.naturalWidth*f,im.naturalHeight*f);}
   x.textAlign='left';x.fillStyle='#e8eaed';x.font='14px sans-serif';x.fillText(r.name,92,mid,L-104);
-  [['a',ui.colors[0]],['b',ui.colors[1]]].forEach(([o,color],n)=>{if(!r[o])return;const top=y+(two?4+n*17:4);x.fillStyle=color;x.fillRect(L,top,Math.max(1,(R-L)*val(r,o)/scale.max),two?15:18);x.textAlign='right';x.fillStyle='#e8eaed';x.font=(two&&!same(r)&&val(r,o)===best(r)?'600 ':'')+'13px sans-serif';x.fillText(show(r[o][m]),W-16,top+(two?8:9));});});
+  r.r.forEach((_,n)=>{const top=y+(two?4+n*17:4);x.fillStyle=ui.colors[n];x.fillRect(L,top,Math.max(1,(R-L)*val(r,n)/scale.max),two?15:18);x.textAlign='right';x.fillStyle='#e8eaed';x.font=(wins(r,n)?'600 ':'')+'13px sans-serif';x.fillText(show(r.r[n][m]),W-16,top+(two?8:9));});});
  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=m==='mult'?'rod-multiplier-graph.png':'rod-income-per-hour-graph.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);});
 };
 g('rgColors').onclick=()=>{ui.colors=[...DEFAULT_COLORS];applyColors();save();};
