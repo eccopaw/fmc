@@ -1351,7 +1351,7 @@ const allowed=(id,v)=>{
  if(b?.merch)return !merchExcluded&&!regularOnly;
  return !(limitedExcluded&&(b?.tier==='limited'||v==='limited'));
 };const rod=get('rod').value, clone=root.cloneNode(true);for(const e of root.querySelectorAll('input[id],select[id]')){let c=clone.querySelector(`[id="${e.id}"]`);if(c)set(c,val(e));}const fixed=new Set(controls.filter(e=>(locks.get(e.id)||locks.get(e.id.replace(/^mlm([123])$/,'ml$1')))?.checked||e.id==='rod'&&!allRods).map(e=>e.id));fixed.add('zapRate');fixed.add('bystanderMastery');if(potential==='value'||potential==='weight')for(const id of ['sellrainbow','goldcoin','goldstorm','buffedgoldstorm','mermaidsfavor'])fixed.add(id);if(job)for(const k of Object.keys(job.forced))fixed.add(k);if(ranking)fixed.delete('rod');
-const index=new Map([...clone.querySelectorAll('[id]')].map(e=>[e.id,rankField(e)])), cget=id=>index.get(id), cachedControls=controls.map(e=>[e.id,cget(e.id)]), fixedIds=[...fixed].filter(id=>controls.some(e=>e.id===id)), cache=new Map();if(job)for(const [k,v] of Object.entries(job.income))if(index.has(k))index.get(k).value=String(v);let count=0,base=0,attempts=0,hits=0;const started=performance.now();let total=null;const evaluate=state=>{attempts++;state={...state};if(!state.sovereignMode){for(const id of ['sovereignEnchant','enchantPower','affix','affixQuest','affixTwisted'])state[id]=original[id];}else{for(const id of ['enchant','secondary'])state[id]=original[id];}if(!state.sovereignMode&&['eldritch','northstar'].includes(state.enchant))state.secondary=original.secondary;if(!masteryRods.has(state.rod))state.rodMastery=false;if(state.rod==='wiki143'&&state.rodMastery){const seen=new Map();for(let i=1;i<=3;i++){const id=state['ml'+i],k='mlm'+i;if(!masteryRods.has(id)){state[k]=false;continue;}if(seen.has(id)&&seen.get(id)!==state[k])return null;seen.set(id,state[k]);}}if(state.sovereignMode||state.enchant!=='sacrificial')state.sacrificialHealth=original.sacrificialHealth;let key='';for(const [id] of cachedControls)key+=state[id]+'\u0001';if(cache.has(key)){hits++;return cache.get(key);}for(const [id,e] of cachedControls){const v=state[id];if(e.type==='checkbox'){if(e.checked!==v)e.checked=v;}else if(e.value!==v)e.value=v;}cget('mirage').disabled=false;previewRoot=clone;previewIndex=index;try{let score=render(true,target,potential,null,peakName);count++;if(ranking&&Math.abs(score)<1e-12)score=0;const actual=state;for(const [id,e] of cachedControls){const v=e.type==='checkbox'?e.checked:e.value;if(actual[id]!==v)actual[id]=v;}const result=fixedIds.some(id=>actual[id]!==original[id]&&!(ranking&&id==='rodMastery'&&!masteryRods.has(state.rod)))||!Number.isFinite(score)?null:{score,state:actual};if(cache.size>=12000)cache.clear();cache.set(key,result);return result;}finally{previewRoot=null;previewIndex=null;}};
+const index=new Map([...clone.querySelectorAll('[id]')].map(e=>[e.id,rankField(e)])), cget=id=>index.get(id), cachedControls=controls.map(e=>[e.id,cget(e.id)]), fixedIds=[...fixed].filter(id=>controls.some(e=>e.id===id)), cache=new Map();if(job)for(const [k,v] of Object.entries(job.income))if(index.has(k))index.get(k).value=String(v);let count=0,base=0,attempts=0,hits=0;const started=performance.now();let total=null;const evaluate=(state,report=null)=>{attempts++;state={...state};if(!state.sovereignMode){for(const id of ['sovereignEnchant','enchantPower','affix','affixQuest','affixTwisted'])state[id]=original[id];}else{for(const id of ['enchant','secondary'])state[id]=original[id];}if(!state.sovereignMode&&['eldritch','northstar'].includes(state.enchant))state.secondary=original.secondary;if(!masteryRods.has(state.rod))state.rodMastery=false;if(state.rod==='wiki143'&&state.rodMastery){const seen=new Map();for(let i=1;i<=3;i++){const id=state['ml'+i],k='mlm'+i;if(!masteryRods.has(id)){state[k]=false;continue;}if(seen.has(id)&&seen.get(id)!==state[k])return null;seen.set(id,state[k]);}}if(state.sovereignMode||state.enchant!=='sacrificial')state.sacrificialHealth=original.sacrificialHealth;let key='';for(const [id] of cachedControls)key+=state[id]+'\u0001';if(!report&&cache.has(key)){hits++;return cache.get(key);}for(const [id,e] of cachedControls){const v=state[id];if(e.type==='checkbox'){if(e.checked!==v)e.checked=v;}else if(e.value!==v)e.value=v;}cget('mirage').disabled=false;previewRoot=clone;previewIndex=index;try{let score=render(true,target,potential,report,peakName);count++;if(ranking&&Math.abs(score)<1e-12)score=0;const actual=state;for(const [id,e] of cachedControls){const v=e.type==='checkbox'?e.checked:e.value;if(actual[id]!==v)actual[id]=v;}const result=fixedIds.some(id=>actual[id]!==original[id]&&!(ranking&&id==='rodMastery'&&!masteryRods.has(state.rod)))||!Number.isFinite(score)?null:{score,state:actual};if(cache.size>=12000)cache.clear();cache.set(key,result);return result;}finally{previewRoot=null;previewIndex=null;}};
 // Dominance pruning for the heuristic search only. None dominates options that merely add competing mutations or weight.
 const wantsAttrs=!!(target&&(target.shiny||target.sparkling));
 const naturalTarget=!!(target&&(mutations.some(m=>m.name===target.mutation)||target.mutation==='Lunar'));
@@ -1404,6 +1404,65 @@ function beginPass(restricted){
 }
 
 const valid=r=>r&&(!banML||r.state.rod!=='wiki143')&&(!active.includes('rod')||allowed('rod',r.state.rod))&&(!active.includes('bait')||allowed('bait',r.state.bait));
+// Prefer fewer optional items, then fewer changes to the user's setup.
+const optional=new Map();
+for(const id of ['bait','gloves','companion','enchant','secondary','affix','affixQuest','affixTwisted',
+ 'event','weather','specialweather','astral','nuketype','squalltype','luckytype','ml1','ml2','ml3'])optional.set(id,'none');
+for(const id of ['sovereignMode','fdAngel','fdDevil','mirage','blueweather','fruitline','depthshell','fortune',
+ 'pineapple','sunset','bystander','doomsekkar','celestialbuff','prismatic','fortuitous','serene','bluebuff',
+ 'zeusZapped','sellrainbow','goldcoin','goldstorm','buffedgoldstorm','mermaidsfavor'])optional.set(id,false);
+optional.set('tier','0');
+const editable=new Set(active.filter(id=>!ranking||id!=='rod'));
+const reductions=[];
+function addReduction(keys,clear){
+ const patch={};
+ for(const id of keys)if(editable.has(id))patch[id]=clear&&optional.has(id)?optional.get(id):original[id];
+ if(Object.keys(patch).length)reductions.push(patch);
+}
+const removable=[...optional.keys()].filter(id=>editable.has(id));
+addReduction(removable,true);
+for(const id of removable)addReduction([id],true);
+for(const keys of [['bait','gloves'],['enchant','secondary','sovereignMode'],['tier','mirage'],
+ ['companion','fruitline'],['weather','specialweather','astral','event'],['fdAngel','fdDevil']])addReduction(keys,true);
+for(const g of groups)if(g.length>1)addReduction(g,false);
+for(const id of editable)addReduction([id],false);
+const complexity=state=>{
+ let items=0,changes=0;
+ for(const id of editable){
+  if(state[id]!==original[id])changes++;
+  if(!optional.has(id)||state[id]===optional.get(id))continue;
+  if(id.startsWith('affix')&&!state.sovereignMode)continue;
+  if((id==='enchant'||id==='secondary')&&state.sovereignMode)continue;
+  if(/^ml[123]$/.test(id)&&(state.rod!=='wiki143'||!state.rodMastery))continue;
+  items++;
+ }
+ return items*(editable.size+1)+changes;
+};
+async function simplify(result){
+ if(!result||stop)return result;
+ let cost=complexity(result.state),again=true,odds,high=result.score;
+ const tied=(a,b)=>Math.abs(a-b)<=1e-12*Math.max(Math.abs(a),Math.abs(b));
+ const peakOdds=state=>{const detail={};evaluate(state,detail);return detail;};
+ while(again&&!stop){
+  again=false;
+  for(const patch of reductions){
+   if(stop)break;
+   const candidate={...result.state,...patch};
+   if(complexity(candidate)>=cost)continue;
+   const next=evaluate(candidate);
+   if(performance.now()-lastYield>35)await tick();
+   if(!valid(next)||(next.score<high&&!tied(next.score,high))||complexity(next.state)>=cost)continue;
+   if(potential&&tied(next.score,high)){
+    odds??=peakOdds(result.state);
+    const test=peakOdds(next.state);
+    if(test.partial!==odds.partial||(test.eventChance<odds.eventChance&&!tied(test.eventChance,odds.eventChance)))continue;
+    odds=test;
+   }else odds=null;
+   high=Math.max(high,next.score);cost=complexity(next.state);result=next;again=true;
+  }
+ }
+ return result;
+}
 const rodScores=new Map();const consider=r=>{if(!valid(r))return;const old=rodScores.get(r.state.rod);if(!old||r.score>old.score)rodScores.set(r.state.rod,r);if(!best||r.score>scoreBest+1e-10){best=r.state;scoreBest=r.score;}};
 const baseline=evaluate(original);base=baseline?.score||0;scoreBest=-Infinity;attempts=0;
 if(!ranking)consider(baseline);
@@ -1578,6 +1637,12 @@ if(ranking){
  completed=Math.max(completed,done);
  }
  done=completed;
+ regularOnly=false;
+ progressLabel='Checking optional items · ';
+ for(const [rid,result] of rodScores){
+  if(stop)break;
+  rodScores.set(rid,await simplify(result));
+ }
  if(job){job.result=new Map(rods.slice(0,done).filter(r=>rodScores.has(r)).map(r=>[r,rodScores.get(r).state]));job.stopped=stop;return;}
  const ranks=rankRows(rodScores,display,loadResult);
  if(ranks.size){
@@ -1626,10 +1691,9 @@ for(let pass=0;pass<8&&!stop;pass++){const signature=JSON.stringify([forceML,pas
 regularOnly=false;
 if(!best)throw Error('No valid setup found. Check locked settings.');
 if(allRods){const sorted=[...rodScores.values()].sort((a,b)=>b.score-a.score);const total=get('rod').options.length;let rankPosition=1,rankScore=sorted[0]?.score;window.fischRodRanks=new Map(sorted.map((r,i)=>{if(Math.abs(r.score-rankScore)>1e-10*Math.max(1,Math.abs(rankScore),Math.abs(r.score))){rankPosition=i+1;rankScore=r.score;}return [r.state.rod,`#${rankPosition}/${total}`];}));window.fischMarkTiedRanks(window.fischRodRanks);document.dispatchEvent(new Event('fisch-rank-update'));}
-// Restore original settings whenever the objective is unchanged, including coupled groups.
-const unchanged=(a,b)=>Math.abs(a-b)<=1e-12*Math.max(Math.abs(a),Math.abs(b),1e-12);
-const distance=state=>controls.reduce((n,e)=>n+Number(state[e.id]!==original[e.id]),0);
-let cleaned=true;while(cleaned){cleaned=false;for(const g of [...groups,...active.map(id=>[id])]){const patch=Object.fromEntries(g.map(id=>[id,original[id]]));if(g.every(id=>best[id]===original[id]))continue;const r=evaluate({...best,...patch});if(valid(r)&&unchanged(r.score,scoreBest)&&distance(r.state)<distance(best)){best=r.state;scoreBest=r.score;cleaned=true;}if(performance.now()-lastYield>35)await tick();}}
+progressLabel='Checking optional items · ';
+const simplified=await simplify({state:best,score:scoreBest});
+best=simplified.state;scoreBest=simplified.score;
 if(target&&JSON.stringify(target)===JSON.stringify(targetSelection())){get('optBestChance').dataset.chance=scoreBest;get('optBestChance').textContent=chanceLabel(scoreBest);get('optBestRow').hidden=false;}
 get('optStatus').textContent=`${stop?'Stopped · best found':total!==null?'Full search complete':'Multi-start search complete · best found'} · ${stats()} · ${scoreText(base)} → ${scoreText(scoreBest)}`;
 // Refresh conditional rows for the winning setup, even on a cache hit.
@@ -1988,7 +2052,7 @@ function forcedFor(n){
 const peakStat=()=>g('optGoal').value==='potential'?g('optPotential').value:'';
 const matchingRank=()=>peakStat()===(window.fischRankedStat||'')?window.fischRankedSetups:null;
 const peakTitle=()=>peakStat()==='weight'?'Fish Weight':'Fish Final Value';
-const sigOf=n=>JSON.stringify({...forcedFor(n),potential:peakStat()||undefined,weightSearch:peakStat()==='weight'?{version:2,merch:document.querySelector('[data-save-lock=merchBaitLock]')?.checked}:undefined}),found=new Map();let job=null;
+const sigOf=n=>JSON.stringify({cleanup:1,...forcedFor(n),potential:peakStat()||undefined,weightSearch:peakStat()==='weight'?{version:2,merch:document.querySelector('[data-save-lock=merchBaitLock]')?.checked}:undefined}),found=new Map();let job=null;
 try{for(const [sig,d] of JSON.parse(localStorage.getItem(BEST))||[]){const m=new Map(Object.entries(d.rods).map(([id,x])=>[id,{...d.base,...x}]));found.set(sig,{map:m,key:d.key,partial:d.partial});}}catch{}
 function keepFound(){while(found.size>16)found.delete(found.keys().next().value);
  try{localStorage.setItem(BEST,JSON.stringify([...found].slice(-MAX).map(([sig,f])=>{const base=f.map.values().next().value||{};return [sig,{key:f.key,partial:f.partial,base,rods:Object.fromEntries([...f.map].map(([id,st])=>[id,Object.fromEntries(Object.entries(st).filter(([k,v])=>base[k]!==v))]))}];})));}catch{}}
