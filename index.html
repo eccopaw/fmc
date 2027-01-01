@@ -435,19 +435,30 @@ function targetChance(t,pool,shiny,sparkling,alpha,stages=[]){
  const attrs=x=>(t.shiny?Math.min(100,shiny+(x?.shiny||0))/100:1)*(t.sparkling?Math.min(100,sparkling+(x?.sparkling||0))/100:1)*(t.alpha?alpha/100:1);
  const attr=attrs(),matches=n=>!t.mutation||n===t.mutation;
  const needCopy=t.glitched&&!glitchedBait();
- if(needCopy)stages=stages.filter(x=>x.glitched);
+ if(needCopy)stages=stages.filter(x=>x.glitched||(!t.perHour&&x.rolls?.some(g=>g.glitched)));
  const base=needCopy?0:($('companion').value==="idoltaiga"?.8:1)*pool.reduce((v,d)=>v+(matches(d.name)?d.chance/100:0),0)*attr;
  const hourly=n=>n*3600/Math.max(.01,Number($('catchSeconds').value)||10);
  if((!t.extraCatch&&!t.perHour)||!stages.length)return t.perHour?hourly(base):Math.min(100,100*base);
  const match=x=>(t.mutation?(x.weights[t.mutation]||0)/x.total:1)*attrs(x);
  if(t.perHour)return hourly(stages.reduce((n,x)=>n+x.rate*match(x),base));
+ // Copies inherit attributes and the source roll. Group them before evaluating batches.
+ const familyMatch=x=>{
+  if(!x.rolls?.length)return match(x);
+  let hit=0;
+  for(const [name,w] of Object.entries(x.weights)){
+   let none=!needCopy&&matches(name)?0:1;
+   for(const g of x.rolls)if((!needCopy||g.glitched)&&g.byName[name]&&matches(g.byName[name]))none*=1-g.rate;
+   hit+=w*(1-none);
+  }
+  return hit/x.total*attrs(x);
+ };
  const miss=(rate,p)=>{const k=Math.floor(rate);return (1-p)**k*(1-(rate-k)*p);};
  let independentMiss=1;
  const conditional=[],exclusive=new Map();
  for(const x of stages){
   if(x.countOnly)continue;
   if(x.conditional){conditional.push(x);continue;}
-  const p=match(x);
+  const p=familyMatch(x);
   if(!p)continue;
   if(x.batch){
    // A passive first triggers, then rolls a whole group of fish.
@@ -467,12 +478,12 @@ function targetChance(t,pool,shiny,sparkling,alpha,stages=[]){
   for(const x of conditional){
    const c=x.conditional[d.name];
    if(!c)continue;
-   if(x.fresh)noExtra*=miss(c.rate,match(x));
+   if(x.fresh)noExtra*=miss(c.rate,familyMatch(x));
    else if(matches(c.name))noCopy*=1-Math.min(1,c.rate);
   }
   main+=d.chance/100*(1-(1-attr*(1-noCopy))*noExtra);
  }
- if(needCopy&&originalCount()===2)main=1-(1-main)**2;
+
  return Math.min(100,Math.max(0,100*(1-(1-main)*independentMiss)));
 }
 
@@ -492,7 +503,7 @@ if(!breakdown.hidden){
  const potionRate=Math.max(0,targetChance(t,...lastTargetStats.slice(0,4),potionStages)-main);
  breakdown.textContent=fmt(main)+' hooked + '+fmt(Math.max(0,all-main))+' extra per hour'+(potionRate>0?' (including '+fmt(potionRate)+' Glitched copies)':'');
 }
-if(hint)hint.textContent=glitchedBait()?'Glitched Beetle guarantees Glitched (0×) and preserves mutation rolls.':t.glitched?'Glitched is required. Potion copies count automatically and keep their mutation and attributes.':(t.extraCatch?(t.perHour?'Always includes matching passive catches and duplicates per hour.':'Chance of at least one match per catch, including passive fish. Copies keep shared rolls.')+' Timers use average rates. Unspecified extra fish use the main mutation pool. Crowbar assumes a nearby catch.':'Only the hooked fish counts. Most per Hour always includes extras.');const warning=document.getElementById('catalogWarning');if(warning)warning.hidden=!(window.addedCatalogNames?.has(t.mutation));const names=[...(t.shiny?['Shiny']:[]),...(t.sparkling?['Sparkling']:[]),...(t.alpha?['Alpha']:[]),...(t.glitched?['Glitched']:[]),...(t.mutation?[t.mutation]:[])];const el=document.getElementById('optTargetName');el.replaceChildren();for(const n of names){if(el.childNodes.length)el.append(' ');const span=document.createElement('span');span.textContent=targetLabel(n);span.style.cssText=targetStyle(n);el.append(span);}if(!names.length)el.textContent='Any fish';document.getElementById('optCurrentChance').textContent=lastTargetStats?chanceLabel(targetChance(t,...lastTargetStats)):'—';}
+if(hint)hint.textContent=glitchedBait()?'Glitched Beetle guarantees Glitched (0×) and preserves mutation rolls.':t.glitched?'Glitched is required. Potion copies count automatically and keep their mutation and attributes.':(t.extraCatch?(t.perHour?'Each original fish, including passive catches, can trigger equipment copies. Duplicates cannot trigger more copies.':'Chance of at least one match per catch, including passive fish. Copies keep shared rolls.')+' Timers use average rates. Unspecified extra fish use the main mutation pool. Crowbar assumes a nearby catch.':'Only the hooked fish counts. Most per Hour always includes extras.');const warning=document.getElementById('catalogWarning');if(warning)warning.hidden=!(window.addedCatalogNames?.has(t.mutation));const names=[...(t.shiny?['Shiny']:[]),...(t.sparkling?['Sparkling']:[]),...(t.alpha?['Alpha']:[]),...(t.glitched?['Glitched']:[]),...(t.mutation?[t.mutation]:[])];const el=document.getElementById('optTargetName');el.replaceChildren();for(const n of names){if(el.childNodes.length)el.append(' ');const span=document.createElement('span');span.textContent=targetLabel(n);span.style.cssText=targetStyle(n);el.append(span);}if(!names.length)el.textContent='Any fish';document.getElementById('optCurrentChance').textContent=lastTargetStats?chanceLabel(targetChance(t,...lastTargetStats)):'—';}
 function mutationValueLabel(d){return d.name==='Surreal'?'0–8×':d.value+'×';}
 function wikiText(name){const w=wikiColors[name];return w?.gradient?`background-image:${w.gradient};background-clip:text;-webkit-background-clip:text;color:transparent`:`color:${w?.stops[0]||colors[name]||"#8996ad"};${w?.stroke?`-webkit-text-stroke:0.35px ${w.stroke}`:""}`;}
 for(const [name,value] of Object.entries({Gusty:7.5,Bunny:4.5,Solar:5.3,Distraught:8.5,Glacial:8,Snowy:10,Bioluminescent:6,Chilled:6,Lucid:3.5,Luminescent:6.5,'Tidal Surge':8.5,Seasonal:1,Sanctified:9.5,Veilfallen:7,Diurnal:7,Nocturnal:9,"Zeus's Storm":9.3}))if(![...mutations,...extra].some(m=>m.name===name))extra.push({name,base:0,value,priority:0});
@@ -595,20 +606,29 @@ function duplicateKeeps(d,target){
 }
 function glitchedBait(){return $('bait').value==='Glitched Beetle';}
 function glitchRate(){return [0,.5,.75,1][Number($('glitchPotion').value)]||0;}
-function duplicateEvents(d,onlyRod=false,ench=null,model=null,passives=null){const rid=$('rod').value,events=onlyRod?[]:(ench||enchantStats()).dupes.slice();
- if(!onlyRod&&glitchRate())events.push([glitchRate(),0]);
- if(!onlyRod&&hasEmpyrean()){
-  const target=getPoolIndex().all.get('Empyrean');
-  events.push([.15,duplicateKeeps(d,target)?d.value:target.value]);
+// Every rule rolls once per original. Returned copies are terminal.
+function gearRules(){
+ const list=[],add=(label,rate,name=null,only=null,glitched=false)=>{if(rate>0)list.push({label,rate,name,only,glitched,target:getPoolIndex().all.get(name)});};
+ add('Glitch Potion · Glitched copy (0×)',glitchRate(),null,null,true);
+ if($('fortune').checked)add('Fortune Shell duplicate',.25);
+ if($('gloves').value==='voided')add('Voided Gloves duplicate',.1,'Chaotic');
+ const mode=$('sovereignMode').checked,primary=$(mode?'sovereignEnchant':'enchant').value,secondary=mode||['eldritch','northstar'].includes(primary)?'none':$('secondary').value;
+ for(const n of ($('rod').value==='gemstonerod'?[]:[primary,secondary])){
+  if(n==='empyrean')add('Empyrean duplicate',.15,'Empyrean');
+  if(n==='northstar')add('Northstar duplicate',.1*holidayPower(),'Northstar');
+  if(n==='anomalous')add('Anomalous duplicate',.2,'Anomalous');
+  if(n==='ghastly')add('Ghastly duplicate',.1,'Translucent','Translucent');
+  if(n==='dune')add('Dune duplicate',.05,'Dune');
+  if(n==='beached')add('Beached duplicate',.1,'Sandy');
+  if(n==='propensity_spirit')add('Propensity Spirit duplicate',.15*(.5+.005*Number($('enchantPower').value)),'Sovereign');
  }
- if(!onlyRod&&rid!=='gemstonerod'&&!$('sovereignMode').checked&&$('enchant').value==='northstar'){
- const keep=(d.priority??-1)>1||(d.priority===1&&d.value>10);
- events.push([.1*holidayPower(),keep?d.value:10]);
- }
- if(rid==="wiki91"&&$("eclipsedBuff").value==="1")events.push([.3,d.value]);if(rid==="wiki68"&&d.name==="Tentacle Surge")events.push([1,Math.max(0,Number($("extraBaseRatio").value)||0)]);if(rid==="wiki204"&&d.name==="Singularity")events.push([.125,d.value*1.286]);if(rid==="wiki208")events.push([1/4.5,5.2]);if(rid==="wiki194"&&d.name==="Husk")events.push([1,9.8*1.6]);if(rid==="wiki134"&&d.name==="Lucid")events.push([$("weather").value==="none"?2:1,d.value]);const rm=model||rodModel();if(rm.dupe)events.push([rm.dupe,rm.value??d.value]);if(rid==="dred")events.push([1,d.value]);if(rid==="migu"&&$("rodMastery").checked&&d.name==="Supersonic")events.push([2,d.value]);if(!onlyRod&&mythicalBait())events.push([.15,7]);if(!onlyRod&&$("fortune").checked)events.push([.25,d.value]);if(!onlyRod&&($("gloves").value==="voided"))events.push([.1,chaoticDuplicateValue(d)]);if(rid==="remembrance"&&$("rodMastery").checked&&$("remmode").value!=="living"){const rate=remembranceDuplicateChance(Number($("remperfect").value)/100);events.push([rate,10.5]);if(hasEmpyrean()){
- const departed=getPoolIndex().all.get('Departed');
- events.push([rate*.15,duplicateKeeps(d,departed)?d.value:departed.value]);
-}if(glitchRate())events.push([rate*glitchRate(),0]);if($("fortune").checked)events.push([rate*.25,10.5]);if($("gloves").value==="voided")events.push([rate*.1,chaoticDuplicateValue({value:10.5,priority:0})]);}if(passives){
+ return list;
+}
+function gearResult(d,g){return duplicateKeeps(d,g.target)?d:g.target;}
+function duplicateEvents(d,onlyRod=false,ench=null,model=null,passives=null){
+ const rid=$('rod').value,events=[];
+ if(!onlyRod)for(const g of (ench?.gear||gearRules()))if(!g.only||g.only===d.name)events.push([g.rate,g.glitched?0:gearResult(d,g).value]);
+ if(rid==="wiki91"&&$("eclipsedBuff").value==="1")events.push([.3,d.value]);if(rid==="wiki204"&&d.name==="Singularity")events.push([.125,d.value*1.286]);if(rid==="wiki208")events.push([1/4.5,5.2]);if(rid==="wiki194"&&d.name==="Husk")events.push([1,9.8*1.6]);if(rid==="wiki134"&&d.name==="Lucid")events.push([$("weather").value==="none"?2:1,d.value]);const rm=model||rodModel();if(rm.dupe)events.push([rm.dupe,rm.value??d.value]);if(rid==="dred")events.push([1,d.value]);if(rid==="migu"&&$("rodMastery").checked&&d.name==="Supersonic")events.push([2,d.value]);if(rid==="remembrance"&&$("rodMastery").checked&&$("remmode").value!=="living"){const rate=remembranceDuplicateChance(Number($("remperfect").value)/100);events.push([rate,10.5]);}if(passives){
  for(const p of passives)events.push(...withRod(p.id,p.m,()=>duplicateEvents(d,true,null,p.model,[])));
 }else for(const [id,m] of mlSlots())events.push(...withRod(id,m,()=>duplicateEvents(d,true)));return events;}
 function originalCount(){return $("rod").value==="bellona"?2:1;}
@@ -716,16 +736,31 @@ function rodBonusWeights(id){return bonusFishWeights[id];}
 function drawExtraStages(current,rm,ex,inherited,collect,resolve){
  const stages=[];
  const host=collect?null:document.getElementById('extraStages');if(host){host.hidden=false;host.replaceChildren();}let index=0;
- const defs=getPoolIndex().all;
- function chart(label,rate,weights,conditional=null,options={}){if(!(rate>0))return;const total=Object.values(weights).reduce((a,b)=>a+b,0);if(!total)return;if(collect){stages.push({rate,weights,total,conditional,...options});return;}const data=Object.entries(weights).filter(([n,w])=>w>0).map(([name,w])=>({...defs.get(name),name,value:defs.get(name)?.value??1,chance:w/total*100,raw:w/total*100})).sort((a,b)=>b.chance-a.chance);const root=document.createElement('div');root.className='stage';const h=document.createElement('h3');h.textContent=label;root.append(h);const caption=document.createElement('p');caption.textContent=rate.toFixed(4)+' expected fish per catch · distribution conditional on receiving this fish';root.append(caption);const viz=document.createElement('div');viz.className='viz';viz.innerHTML='<div class="chartcolumn"><div class="chartbox"><svg viewBox="0 0 360 360"></svg></div><div class="detail" hidden></div></div><div class="legendcolumn"><div class="legendtitle">Mutation Conch</div><div class="legend"></div></div>';root.append(viz);host.append(root);drawStage(root,data,'extra'+index++);}
+ const defs=getPoolIndex().all,gear=gearRules();
+ function chart(label,rate,weights,conditional=null,options={}){
+  if(!(rate>0))return;
+  const rolls=[];
+  emit(label,rate,weights,conditional,{...options,rolls});
+  if((conditional&&!options.fresh)||options.copy)return;
+  const total=Object.values(weights).reduce((a,b)=>a+b,0);
+  for(const g of gear){
+   const results={},byName={};let mass=0;
+   for(const [name,w] of Object.entries(weights)){
+    if(!w||(g.only&&g.only!==name))continue;
+    const result=gearResult(defs.get(name)||{name,value:1,priority:-1},g).name;
+    byName[name]=result;mass+=w;results[result]=(results[result]||0)+w;
+   }
+   if(!mass)continue;
+   rolls.push({byName,rate:g.rate,glitched:g.glitched});
+   emit(label+' · '+g.label,rate*g.rate*mass/total,results,null,{shiny:options.shiny,sparkling:options.sparkling,glitched:g.glitched,countOnly:true});
+  }
+ }
+ function emit(label,rate,weights,conditional=null,options={}){if(!(rate>0))return;const total=Object.values(weights).reduce((a,b)=>a+b,0);if(!total)return;if(collect){stages.push({rate,weights,total,conditional,...options});return;}const data=Object.entries(weights).filter(([n,w])=>w>0).map(([name,w])=>({...defs.get(name),name,value:defs.get(name)?.value??1,chance:w/total*100,raw:w/total*100})).sort((a,b)=>b.chance-a.chance);const root=document.createElement('div');root.className='stage';const h=document.createElement('h3');h.textContent=label;root.append(h);const caption=document.createElement('p');caption.textContent=rate.toFixed(4)+' expected fish per catch · distribution conditional on receiving this fish';root.append(caption);const viz=document.createElement('div');viz.className='viz';viz.innerHTML='<div class="chartcolumn"><div class="chartbox"><svg viewBox="0 0 360 360"></svg></div><div class="detail" hidden></div></div><div class="legendcolumn"><div class="legendtitle">Mutation Conch</div><div class="legend"></div></div>';root.append(viz);host.append(root);drawStage(root,data,'extra'+index++);}
  const fixed=(label,rate,name)=>chart(label,rate,Object.fromEntries(resolve({[name]:100}).map(d=>[d.name,d.chance])));
  const same=Object.fromEntries(current.map(m=>[m.name,m.chance]));
- // Glitched is an attribute on a correlated copy, not a replacement mutation.
- const potion=glitchRate();
- if(potion)duplicate('Glitch Potion · Glitched copy (0×)',potion,null,()=>true,true);
-  function duplicate(label,rate,name=null,filter=()=>true,glitched=false){const w={},conditional={};let mass=0;const target=defs.get(name);for(const d of current){if(!filter(d))continue;mass+=d.chance;const keep=duplicateKeeps(d,target);const n=keep?d.name:name;w[n]=(w[n]||0)+d.chance;conditional[d.name]={name:n,rate};}chart(label,rate*mass/100*originalCount(),w,conditional,{glitched});}
+ function duplicate(label,rate,name=null,filter=()=>true,glitched=false,equipment=false){const w={},conditional={};let mass=0;const target=defs.get(name);for(const d of current){if(!filter(d))continue;mass+=d.chance;const keep=duplicateKeeps(d,target);const n=keep?d.name:name;w[n]=(w[n]||0)+d.chance;conditional[d.name]={name:n,rate};}chart(label,rate*mass/100*(equipment?1:originalCount()),w,conditional,{glitched});}
  
- function rod(id,m,rate){const native=rodBonusWeights(id),pool=rate>0&&native?Object.fromEntries(resolve(native).map(d=>[d.name,d.chance])):same;const label=rodCatalog[id]?.name||id;if(id==='fallendivinity')chart('Angel’s Blessing · rod',rate,same,null,{batch:[2,2]});else if(id==='wiki197')chart('Rod of the Depths ghost',rate,pool);else if(id==='wiki113')chart('Great Dreamer extra fish',rate,pool);else if(id==='wiki18')chart('Bat Whisperer bat catch (estimated rate)',rate,pool);else if(id==='wiki267')chart('Webweaver spider catch (estimated rate)',rate,pool);else if(id==='wiki226'){chart('Spiritbinder highest rarity catch',.05,pool);chart('Spiritbinder timed catch',Math.max(0,rate-.05),pool);}else if(id==='giftrod')chart('Gift Rod present',rate,pool);else if(id==='wiki165')chart('Black Hole',rate,pool,null,{exclusive:'blackHole',batch:$('rodMastery').checked?[3,6]:[2,5]});else if(id==='wiki168')chart('Ghost reward',rate,pool);else if(id==='wiki39')chart('Castbound ghost',rate,pool);else if(id==='wiki244')chart("Thalassar's Ruin extra fish",rate,pool);else if(m.puffer)duplicate('Pufferfish',rate);
+ function rod(id,m,rate){const native=rodBonusWeights(id),pool=rate>0&&native?Object.fromEntries(resolve(native).map(d=>[d.name,d.chance])):same;const label=rodCatalog[id]?.name||id;if(id==='fallendivinity')chart('Angel’s Blessing · rod',rate,same,null,{batch:[2,2]});else if(id==='wiki197')chart('Rod of the Depths ghost',rate,pool);else if(id==='wiki113')chart('Great Dreamer extra fish',rate,pool);else if(id==='wiki18')chart('Bat Whisperer bat catch (estimated rate)',rate,pool);else if(id==='wiki267')chart('Webweaver spider catch (estimated rate)',rate,pool);else if(id==='wiki226'){chart('Spiritbinder highest rarity catch',.05,pool);chart('Spiritbinder timed catch',Math.max(0,rate-.05),pool);}else if(id==='giftrod')chart('Gift Rod present',rate,pool);else if(id==='wiki165')chart('Black Hole',rate,pool,null,{exclusive:'blackHole',batch:$('rodMastery').checked?[3,6]:[2,5]});else if(id==='wiki168')chart('Ghost reward',rate,pool);else if(id==='wiki39')chart('Castbound ghost',rate,pool);else if(id==='wiki244')chart("Thalassar's Ruin extra fish",rate,pool);else if(m.puffer)chart('Pufferfish',rate,same);
  else if(id==='migu')chart('Mesmerizer',rate,pool,null,{batch:[2,2],shiny:14});
  else if(id==='wiki208')chart('Tombstone',rate,pool,null,{exclusive:'tombstone',batch:[1,2]});
  else if(id==='wiki212')chart('Ashen Fortune',rate,pool,null,{batch:[1,2]});
@@ -736,27 +771,14 @@ function drawExtraStages(current,rm,ex,inherited,collect,resolve){
  if(id==='wiki194')duplicate('Requiem duplicate',1,'Requies',d=>d.name==='Husk');if(id==='remembrance'&&$('rodMastery').checked&&$('remmode').value!=='living'){
   const rate=remembranceDuplicateChance(Number($('remperfect').value)/100);
   duplicate('Departed duplicate',rate,'Departed');
-  if(potion)duplicate('Glitch Potion · Glitched Departed copy (0×)',rate*potion,'Departed',()=>true,true);
-  if($('fortune').checked){
-   duplicate('Fortune Shell · Departed copy',rate*.25,'Departed');
-   if(collect)stages.at(-1).countOnly=true;
-  }
-  if($('gloves').value==='voided'){
-   duplicate('Voided Gloves · Departed copy',rate*.1,'Departed');
-   if(collect)stages.at(-1).countOnly=true;
-  }
-  // This second copy inherits the Departed result. It increases counts, never the probability of at least one.
-  if(hasEmpyrean()){
-   duplicate('Empyrean copy of Departed duplicate',rate*.15,'Departed');
-   if(collect)stages.at(-1).countOnly=true;
-  }
  }
- if(id==='dred')duplicate('D.R.E.D duplicate',1);if(id==='migu'&&$('rodMastery').checked)duplicate('Triple Trouble duplicates',2,null,d=>d.name==='Supersonic');if(id==='wiki91'&&$('eclipsedBuff').value==='1')duplicate('Eclipsed duplicate',.3);if(id==='wiki204')duplicate('Singularity duplicate',.125,null,d=>d.name==='Singularity');if(id==='wiki134')duplicate('Lucid duplicates',$('weather').value==='none'?2:1,null,d=>d.name==='Lucid');if(id==='wiki58')fixed('Crowbar · assuming a nearby catch',1/3,'Counterfeit');
+ if(id==='dred')duplicate('D.R.E.D duplicate',1);if(id==='migu'&&$('rodMastery').checked)duplicate('Triple Trouble duplicates',2,null,d=>d.name==='Supersonic');if(id==='wiki91'&&$('eclipsedBuff').value==='1')duplicate('Eclipsed duplicate',.3);if(id==='wiki204')duplicate('Singularity duplicate',.125,null,d=>d.name==='Singularity');if(id==='wiki134')duplicate('Lucid duplicates',$('weather').value==='none'?2:1,null,d=>d.name==='Lucid');if(id==='wiki58')chart('Crowbar · assuming a nearby catch',1/3,Object.fromEntries(resolve({Counterfeit:100}).map(d=>[d.name,d.chance])),null,{copy:true});
  if(id==='wiki68')chart('Tentacle Surge extra catch · estimated pool',(current.find(d=>d.name==='Tentacle Surge')?.chance||0)/100,same,{'Tentacle Surge':{rate:1}},{fresh:true});if(id==='bellona')chart('Second Waraxe catch',1,same);
  }
  const pc=petCatch();if(pc)chart($('companion').selectedOptions?.[0]?.textContent+' · passive',pc.rate,pc.pool);
  chart('Angel’s Blessing · shared',sharedDivinity().extra,same);rod($('rod').value,rm,ex);for(const x of inherited)withRod(x.id,x.m,()=>rod(x.id,x.model,x.extra));
- const mode=$('sovereignMode').checked;const primary=$(mode?'sovereignEnchant':'enchant').value;const secondary=mode||['eldritch','northstar'].includes(primary)?'none':$('secondary').value;for(const n of ($('rod').value==='gemstonerod'?[]:[primary,secondary])){if(n==='empyrean')duplicate('Empyrean duplicate',.15,'Empyrean');if(n==='northstar')duplicate('Northstar duplicate',.1*holidayPower(),'Northstar');if(n==='anomalous')duplicate('Anomalous duplicate',.2,'Anomalous');if(n==='ghastly')duplicate('Ghastly duplicate',.1,'Translucent',d=>d.name==='Translucent');if(n==='dune')duplicate('Dune duplicate',.05,'Dune');if(n==='beached')duplicate('Beached duplicate',.1,'Sandy');if(n==='propensity_spirit')duplicate('Propensity Spirit duplicate',.15*(.5+.005*Number($('enchantPower').value)),'Sovereign');}if(mythicalBait())fixed('Halibut bait extra fish',.15,'Bathyal');if($('gloves').value==='voided')duplicate('Voided Gloves duplicate',.1,'Chaotic');if($('fortune').checked)duplicate('Fortune Shell duplicate',.25);
+ for(const g of gear)duplicate(g.label,g.rate,g.name,d=>!g.only||d.name===g.only,g.glitched,true);
+ if(mythicalBait())fixed('Halibut bait extra fish',.15,'Bathyal');
  return stages;
 }
 let gemRate=0,hourlyCount=1,hourlyIncome=1,hourlyShared=0,hourlySoul=0,hourlyTreasure=0,hourlySales=1;
@@ -1295,7 +1317,7 @@ function render(preview=false,target=null,potential='',report=null,peakName=''){
  return best;
 }
 function renderCore(preview=false,target=null,potential='',report=null){
- syncEnchant();const ench=enchantStats();
+ syncEnchant();const ench=enchantStats();ench.gear=gearRules();
  syncMasteries();
  preview=preview===true;$("mlrow").hidden=!($('rod').value==='wiki143'&&$('rodMastery').checked); if(!preview)$("castpct").textContent=$("castRate").value+'%'; if(!preview)$("catchpct2").textContent=$("catchRate").value+'%';
  if($("buffedgoldstorm").checked)$("goldstorm").checked=false;
@@ -1411,9 +1433,23 @@ if(ench.eldritch&&peakBranch){
   if(!resolvedExtras.has(native))resolvedExtras.set(native,$('rod').value===rid?mixPool(false,native):withRod(rid,mainMastery,()=>mixPool(false,native)));
   return resolvedExtras.get(native);
  }
+ let bonusCopies=0;
+ function familyValue(rate,pool,base){
+  if(!rate||!ench.gear.length)return base;
+  let plus=0;
+  for(const g of ench.gear){
+   if(!g.only&&!g.target){bonusCopies+=rate*g.rate;if(!g.glitched)plus+=g.rate*base;continue;}
+   for(const d of pool)if(!g.only||g.only===d.name){
+    const p=g.rate*d.chance/100;
+    bonusCopies+=rate*p;
+    if(!g.glitched)plus+=p*gearResult(d,g).value;
+   }
+  }
+  return base+plus;
+ }
  function bonusValue(id,model,rate){
-  const native=rodBonusWeights(id);
-  return rate>0&&native?bonusPool(native).reduce((v,d)=>v+d.chance*d.value/100,0):(model.value??weightedAvg);
+  const native=rodBonusWeights(id),pool=rate>0&&native?bonusPool(native):current;
+  return familyValue(rate,pool,pool===current?(model.value??weightedAvg):pool.reduce((v,d)=>v+d.chance*d.value/100,0));
  }
  if(preview&&target)return targetChance(target,current,shiny,sparkling,$("event").value==="alphaanomaly"?0.5:0.1,(target.extraCatch||target.perHour)?drawExtraStages(current,rodModel(),independentExtra(),inheritedModels(),true,bonusPool):[]);
  const avg=current.reduce((s,m)=>s+m.chance*m.value/100,0); if(!preview)$('avgmut').textContent=avg.toFixed(3)+"×"; const inherited=inheritedModels();const activeIds=[rid,...inherited.map(x=>x.id)];
@@ -1493,7 +1529,14 @@ return outcomes.reduce((a,v)=>a+roll(v,krampus),0)/outcomes.length;};
  if(gem)bonusNotes.push((itemRate*100).toFixed(2)+'% bonus item chance per catch');
  if(bonusNotes.length)$('passiveSummary').textContent+=String.fromCharCode(10)+bonusNotes.join(' · ');
 }
-const nearbyCopies=activeIds.filter(id=>id==="wiki58").length/3;const retained=companion==="idoltaiga"?.8:1,petReward=petCatch(),petCount=petReward?.rate||0;if(!preview)$("extraCount").textContent=(nearbyCopies+petCount+fd.extra+ex+inherited.reduce((a,x)=>a+x.extra,0)+originalCount()-1).toFixed(3); $("pufferRow").hidden=!(rm.puffer||inherited.some(x=>x.model.puffer));const passiveRatio=m=>Math.max(0,Number($(m.puffer?"pufferRatio":"extraBaseRatio").value)||0);const inheritedCount=inherited.reduce((a,x)=>a+x.extra,0);const avgCount=preview&&!report?.dropdown?0:nearbyCopies+petCount+fd.extra+ex+inheritedCount+retained*current.reduce((s,m)=>s+m.chance*copies(m)/100,0); if(!preview)$('avgcount').textContent=avgCount.toFixed(3); const cookieFactor=activeIds.includes('cookiecaster')?Number($('cookieRatio').value||1):1;const uniqueIds=new Set(activeIds);const catchAvg=cookieFactor*(petCount*(petReward?.value||0)*passiveRatio({})+fd.extra*weightedAvg*passiveRatio({})+inherited.reduce((a,x)=>a+x.extra*bonusValue(x.id,x.model,x.extra)*(x.model.sparklingOnly&&!enabled('shadynuke')?(1+.85*Math.min(100,sparkling+x.model.sparklingOnly)/100)/(1+.85*sparkling/100):1)*Math.min(x.model.extraWeight||1,2.25/Math.max(.001,weight))*passiveRatio(x.model),0)+ex*exValue*exAttr*(rm.extraWeight||1)*passiveRatio(rm)+retained*current.reduce((s,m)=>s+m.chance*catchValue(m,weight,ench,rm,inherited,uniqueIds)*(m.name==='Lightning'?1+lightningDelta:1)/100,0))*factor; if(!preview)$('avgcatch').textContent=catchAvg.toFixed(3)+'×'; const sale=saleFactor(); if(!preview)$('sellmult').textContent=sale.toFixed(2)+'×'; const soulAvg=(blackfairy||hasPassive("blackfairy"))?current.reduce((s,m)=>s+m.chance*m.value/100*(m.name==='Lightning'?1+lightningDelta:1)*(m.name==='Purgatorial'?1:.45*2.5*.25),0)*factor:0; $('soulstat').hidden=!(blackfairy||hasPassive('blackfairy')); if(!preview)$('soulincome').textContent=soulAvg.toFixed(3)+'×'; const orbDuplicateChance=.38, sharedOrbValue=.08, regularOrbValue=.25; const sharedAvg=(soulAvg/regularOrbValue)*orbDuplicateChance*sharedOrbValue*party, treasureCash=activeIds.filter(id=>id==='wiki255').length*1500*(current.find(m=>m.name==='Gemstone')?.chance||0)/100, baseValue=Number($('baseFishValue').value), totalIncome=catchAvg*sale+soulAvg+sharedAvg+(baseValue>0?treasureCash/baseValue:0); $('sharedstat').hidden=!mastery; $('sharedhourstat').hidden=!mastery; if(!preview)$('sharedincome').textContent=sharedAvg.toFixed(3)+'×'; if(!preview)$('avgsold').textContent=totalIncome.toFixed(3)+'×'; if(preview&&report?.dropdown){
+const tentacleRate=activeIds.filter(id=>id==='wiki68').length*(current.find(d=>d.name==='Tentacle Surge')?.chance||0)/100;
+const baitRate=mythicalBait()?.15:0,baitPool=baitRate?bonusPool({Bathyal:100}):[];
+const baitValue=familyValue(baitRate,baitPool,baitPool.reduce((v,d)=>v+d.chance*d.value/100,0));
+const nearbyCopies=activeIds.filter(id=>id==="wiki58").length/3;const retained=companion==="idoltaiga"?.8:1,petReward=petCatch(),petCount=petReward?.rate||0;
+const petPool=petReward?Object.entries(petReward.pool).map(([name,chance])=>({...getPoolIndex().all.get(name),name,chance})):null;
+const petValue=familyValue(petCount,petPool,petReward?.value||0),sharedValue=familyValue(fd.extra+tentacleRate,current,weightedAvg);
+const inheritedValues=inherited.map(x=>bonusValue(x.id,x.model,x.extra));
+if(!preview)$("extraCount").textContent=(nearbyCopies+tentacleRate+baitRate+petCount+fd.extra+ex+inherited.reduce((a,x)=>a+x.extra,0)+originalCount()-1).toFixed(3); $("pufferRow").hidden=!(rm.puffer||inherited.some(x=>x.model.puffer));const passiveRatio=m=>Math.max(0,Number($(m.puffer?"pufferRatio":"extraBaseRatio").value)||0);const inheritedCount=inherited.reduce((a,x)=>a+x.extra,0);const avgCount=preview&&!report?.dropdown?0:nearbyCopies+tentacleRate+baitRate+petCount+fd.extra+ex+inheritedCount+bonusCopies+retained*current.reduce((s,m)=>s+m.chance*copies(m)/100,0); if(!preview)$('avgcount').textContent=avgCount.toFixed(3); const cookieFactor=activeIds.includes('cookiecaster')?Number($('cookieRatio').value||1):1;const uniqueIds=new Set(activeIds);const catchAvg=cookieFactor*(petCount*petValue*passiveRatio({})+baitRate*baitValue+(fd.extra+tentacleRate)*sharedValue*passiveRatio({})+inherited.reduce((a,x,i)=>a+x.extra*inheritedValues[i]*(x.model.sparklingOnly&&!enabled('shadynuke')?(1+.85*Math.min(100,sparkling+x.model.sparklingOnly)/100)/(1+.85*sparkling/100):1)*Math.min(x.model.extraWeight||1,2.25/Math.max(.001,weight))*passiveRatio(x.model),0)+ex*exValue*exAttr*(rm.extraWeight||1)*passiveRatio(rm)+retained*current.reduce((s,m)=>s+m.chance*catchValue(m,weight,ench,rm,inherited,uniqueIds)*(m.name==='Lightning'?1+lightningDelta:1)/100,0))*factor; if(!preview)$('avgcatch').textContent=catchAvg.toFixed(3)+'×'; const sale=saleFactor(); if(!preview)$('sellmult').textContent=sale.toFixed(2)+'×'; const soulAvg=(blackfairy||hasPassive("blackfairy"))?current.reduce((s,m)=>s+m.chance*m.value/100*(m.name==='Lightning'?1+lightningDelta:1)*(m.name==='Purgatorial'?1:.45*2.5*.25),0)*factor:0; $('soulstat').hidden=!(blackfairy||hasPassive('blackfairy')); if(!preview)$('soulincome').textContent=soulAvg.toFixed(3)+'×'; const orbDuplicateChance=.38, sharedOrbValue=.08, regularOrbValue=.25; const sharedAvg=(soulAvg/regularOrbValue)*orbDuplicateChance*sharedOrbValue*party, treasureCash=activeIds.filter(id=>id==='wiki255').length*1500*(current.find(m=>m.name==='Gemstone')?.chance||0)/100, baseValue=Number($('baseFishValue').value), totalIncome=catchAvg*sale+soulAvg+sharedAvg+(baseValue>0?treasureCash/baseValue:0); $('sharedstat').hidden=!mastery; $('sharedhourstat').hidden=!mastery; if(!preview)$('sharedincome').textContent=sharedAvg.toFixed(3)+'×'; if(!preview)$('avgsold').textContent=totalIncome.toFixed(3)+'×'; if(preview&&report?.dropdown){
   report.stats={income:totalIncome,mutation:avg,weight:displayWeight,shiny,sparkling,alpha,
    count:avgCount,souls:soulAvg+sharedAvg};
  }if(preview)return totalIncome; hourlyShared=sharedAvg; hourlySoul=soulAvg; hourlyTreasure=baseValue>0?treasureCash/baseValue:0; hourlySales=catchAvg*sale; updateHour(avgCount,totalIncome);if(!previewRoot)window.syncSettingLocks?.();
