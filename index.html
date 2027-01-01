@@ -1723,7 +1723,7 @@ function setupChips(state,make){
  chip('bait',{kind:'Bait'});
  chip('companion',{kind:'Companion',text:state.companion&&state.companion!=='none'?fmt('companion',state.companion)+' · Lv '+(state.petLevel||10)+(state.fruitline?' + 2':'')+(state.companion==='relic'?' · '+fmt('relicmode',state.relicmode):''):''});
  chip('gloves',{kind:'Gloves'});
- chip('daytime',{kind:'Time',minor:true});
+ chip('daytime',{kind:'Time',minor:true});chip('season',{kind:'Season',minor:true});
  for(const [id,kind] of [['weather','Weather'],['specialweather','Special weather'],['astral','Astral anomaly'],['event','Mini-event'],['luckytype','Lucky day'],['squalltype','Squall'],['nuketype','Nuke']])chip(id,{kind,minor:true});
  const buffs=make('span','rankChip rankBuffs','');
  const divinityTaken=state.rod==='wiki143'&&state.rodMastery&&[state.ml1,state.ml2,state.ml3].includes('fallendivinity');
@@ -1838,15 +1838,27 @@ const usefulChoice=(id,v)=>{if(!target||v===original[id]||v==='none'||v===false)
 const choiceCache=new Map();const choices=id=>{if(choiceCache.has(id))return choiceCache.get(id);let e=get(id);let result= e.type==='checkbox'?[false,true]:['range','number'].includes(e.type)?[...new Set([...Array.from({length:Math.floor((Number(e.max)-Number(e.min))/Number(e.step||1)+1e-8)+1},(_,i)=>String(Number((Number(e.min)+i*Number(e.step||1)).toFixed(8)))),e.max])]:Array.from(e.options).filter(o=>!o.hidden&&(!o.disabled||(job&&['specialweather','astral'].includes(id))||(!fixed.has('daytime')&&['specialweather','astral'].includes(id))||['crowMode','bloomMode','windMode','hammyMode','remmode','blazing','sharkPowah','scurvyLocation','scurvyBird','moonBless','eclipsedBuff','zeusStorm'].includes(id))).map(o=>o.value);if(potential&&['toucanuptime','harpoons'].includes(id))result=[...new Set([original[id],'100','0'])];
 result=result.filter(v=>allowed(id,v)&&usefulChoice(id,v));if(id==='zeusStorm')result=[original[id]];if(!result.length)result=[original[id]];choiceCache.set(id,result);return result;};
 const active=controls.map(e=>e.id).filter(id=>!fixed.has(id)&&(ranking||relevant(id))&&(allRods||(!/^ml[m]?[123]$/.test(id)||rod==='wiki143')&&(id!=='remmode'||rod==='remembrance'||rod==='wiki143')&&(id!=='bfparty'||rod==='blackfairy'||rod==='wiki143'))&&(!target||!['sellrainbow','goldcoin','goldstorm','buffedgoldstorm','mermaidsfavor','sunset','depthshell','crestamulet','fortuitous','harpoons','bfparty','toucanuptime'].includes(id)));
-const groups=[['rod','rodMastery'],['crowMode','boneTier'],['hammyMode','hammyLevel','sharkPowah'],['scurvyLocation','scurvyBird'],['ml1','mlm1'],['ml2','mlm2'],['ml3','mlm3'],['daytime','specialweather','astral'],['sovereignMode','enchant'],['sovereignMode','sovereignEnchant'],['secondary'],['enchantPower'],['affix'],['affixQuest'],['affixTwisted'],['companion','relicmode'],['goldstorm','buffedgoldstorm'],['tier','mirage'],['luckytype','luckymult']].map(g=>g.filter(id=>active.includes(id))).filter(g=>g.length);for(const id of active)if(!groups.some(g=>g.includes(id)))groups.push([id]);
+const groups=[['rod','rodMastery'],['crowMode','boneTier'],['hammyMode','hammyLevel','sharkPowah'],['scurvyLocation','scurvyBird'],['ml1','mlm1'],['ml2','mlm2'],['ml3','mlm3'],['daytime','specialweather','astral','blueweather'],['sovereignMode','enchant'],['sovereignMode','sovereignEnchant'],['secondary'],['enchantPower'],['affix'],['affixQuest'],['affixTwisted'],['companion','relicmode'],['goldstorm','buffedgoldstorm'],['tier','mirage'],['luckytype','luckymult']].map(g=>g.filter(id=>active.includes(id))).filter(g=>g.length);for(const id of active)if(!groups.some(g=>g.includes(id)))groups.push([id]);
 // Check companion abilities together, including when an unlocked uptime starts at zero.
 for(const [comp,key] of [['toucan','toucanuptime'],['sharky','whirlpool']]){
  if(active.includes('companion')&&active.includes(key)&&Number(original[key])===0)groups.push(['companion',key]);
 }
+// Keep the time-dependent controls together, including inactive options
+// that become selectable when the optimizer switches day/night.
+const exactList=active.filter(id=>id!=='rod');
+const cycle=['daytime','specialweather','astral','blueweather'].filter(id=>active.includes(id));
+const environment=[...cycle,...['season','weather'].filter(id=>active.includes(id))];
+const legalCycle=p=>{
+ const time=p.daytime??original.daytime, special=p.specialweather??original.specialweather;
+ const night=time==='night';
+ if(special!=='none'&&night===['rainbow','eclipse','tropicalsun'].includes(special))return false;
+ return night?!(p.blueweather??original.blueweather):(p.astral??original.astral)==='none';
+};
 const combinations=function*(g,i=0,o={}){
- if(i===1&&g[0]==='companion'&&g[1]==='relicmode'&&o.companion!=='relic'){yield o;return;}
+ if(i===cycle.length&&i&&cycle.every((id,k)=>g[k]===id)&&!legalCycle(o))return;
+ if(i===1&&g[0]==='companion'&&g[1]==='relicmode'&&o.companion!=='relic'){yield* combinations(g,2,o);return;}
 if(i===g.length){yield o;return;}
- if(i===0&&g.length===2&&g[0]==='companion'&&['toucanuptime','whirlpool'].includes(g[1])){
+ if(i===0&&g!==active&&g!==exactList&&g.length===2&&g[0]==='companion'&&['toucanuptime','whirlpool'].includes(g[1])){
   const key=g[1],comp=key==='toucanuptime'?'toucan':'sharky';
   if(choices('companion').includes(comp))yield {companion:comp,[key]:'100'};
   return;
@@ -1859,6 +1871,25 @@ try{
 const pool=active.includes('bait')?choices('bait'):[],ordinary=pool.filter(v=>!baitCatalog[v]?.merch);
 const limit=ranking?256:3000;
 const space=active.filter(id=>!ranking||id!=='rod').reduce((n,id)=>n>limit?n:n*choices(id).length,1);
+// Cross-check the winner against every legal unlocked environment,
+ // even if moving a single control would have been a downgrade.
+const weatherChecks=environment.length?[...combinations(environment)]:[];
+const blockers=['specialweather','astral','blueweather'].filter(id=>fixed.has(id)&&(id==='blueweather'?original[id]:original[id]!=='none'));
+const timeNote=active.includes('daytime')&&blockers.length
+ ? ' · '+fmt('daytime',original.daytime)+' only. Unlock '+blockers.map(id=>id==='blueweather'?'Blue Moon Weather':fmt(id,original[id])).join(' and ')+' to search both times.'
+ : '';
+async function checkEnvironment(result,patches=weatherChecks){
+ if(!result||stop)return result;
+ let winner=result;
+ for(const patch of patches){
+  if(stop)break;
+  if(Object.keys(patch).every(id=>patch[id]===result.state[id]))continue;
+  const r=evaluate({...result.state,...patch});
+  if(valid(r)&&r.score>winner.score)winner=r;
+  if(performance.now()-lastYield>35)await tick();
+ }
+ return winner;
+}
 const compareBaits=potential==='weight'&&ordinary.length>0&&ordinary.length<pool.length&&space>limit;
 const baitPasses=compareBaits?[true,false]:[false];
 function beginPass(restricted){
@@ -2068,7 +2099,7 @@ if(ranking){
   }));
  }
  const rankGroups=groups.map(g=>g.filter(id=>id!=='rod'&&id!=='sovereignMode')).filter(g=>g.length);
- const exactKeys=active.filter(id=>id!=='rod');
+ const exactKeys=exactList;
  const exactPatches=exactKeys.reduce((n,id)=>n>256?n:n*choices(id).length,1)<=256?[...combinations(exactKeys)]:null;
  const enchantIds=new Set(['enchant','secondary','sovereignEnchant','enchantPower','affix','affixTwisted','affixQuest','sacrificialHealth']);
  const eligible=(id,state)=>{
@@ -2197,8 +2228,13 @@ if(ranking){
  progressLabel='Checking optional items · ';
  for(const [rid,result] of rodScores){
   if(stop)break;
-  const clean=await simplify(result);
-  rodScores.set(rid,space>limit?await recoverPeak(clean):clean);
+  let clean=await simplify(result);
+  if(space>limit){
+   clean=await recoverPeak(clean);
+   const checked=await checkEnvironment(clean);
+   if(checked!==clean)clean=await simplify(checked);
+  }
+  rodScores.set(rid,clean);
  }
  if(job){job.optimized=active.filter(id=>id!=="rod"&&choices(id).length>1);job.result=new Map(rods.slice(0,done).filter(r=>rodScores.has(r)).map(r=>[r,rodScores.get(r).state]));job.stopped=stop;return;}
  const ranks=rankRows(rodScores,display,loadResult);
@@ -2209,7 +2245,7 @@ if(ranking){
   get('optApply').disabled=false;get('optApply').onclick=()=>loadResult(top);
  }
  info.textContent='Best setups found with your locks · T = tie · Load equips one setup. Apply equips the top result.'+(done>ranks.size?' '+(done-ranks.size)+' rods had no valid setup. Check locked settings.':'');
- get('optStatus').textContent=(stop?'Stopped':'Ranking complete')+' · '+ranks.size+' ranked · '+stats();
+ get('optStatus').textContent=(stop?'Stopped':'Ranking complete')+' · '+ranks.size+' ranked · '+stats()+timeNote;
  return;
 }
 
@@ -2225,12 +2261,14 @@ if(smallSpace<=3000){
  for(const patch of combinations(active)){if(stop)break;consider(evaluate({...original,...patch}));if(performance.now()-lastYield>35)await tick();}
 }else{
 const rods=active.includes('rod')?choices('rod'):[original.rod];
+const screenCycle=cycle.length?[...combinations(cycle)]:[];
 for(const rid of rods){if(stop)break;if(rid==='wiki143')continue;
 let local=null;
 for(const mastery of (active.includes('rodMastery')&&masteryRods.has(rid)?choices('rodMastery'):[masteryRods.has(rid)?original.rodMastery:false])){
 let seed={...original,bait:startingBait,rod:rid,rodMastery:mastery};let r=evaluate(seed);if(!valid(r))continue;
 const own=groups.filter(g=>g.some(id=>abilityOwners[id]===rid));
 for(const g of own){const start=r.state;for(const patch of combinations(g)){const v=evaluate({...start,...patch});if(valid(v)&&v.score>r.score+1e-12)r=v;if(performance.now()-lastYield>35)await tick();if(stop)break;}}
+r=await checkEnvironment(r,screenCycle);
 if(!local||r.score>local.score)local=r;consider(r);
 }if(local)ranked.push(local);if(performance.now()-lastYield>35)await tick();}
 ranked.sort((a,b)=>b.score-a.score);
@@ -2255,13 +2293,20 @@ if(potential&&space>limit&&!stop){
   consider(found);
  }
 }
+if(!stop&&total===null){
+ progressLabel='Checking time, weather and season · ';
+ for(const result of rodScores.values()){
+  if(stop)break;
+  consider(await checkEnvironment(result));
+ }
+}
 if(!best)throw Error('No valid setup found. Check locked settings.');
 if(allRods){const sorted=[...rodScores.values()].sort((a,b)=>b.score-a.score);const total=get('rod').options.length;let rankPosition=1,rankScore=sorted[0]?.score;window.fischRodRanks=new Map(sorted.map((r,i)=>{if(Math.abs(r.score-rankScore)>1e-10*Math.max(1,Math.abs(rankScore),Math.abs(r.score))){rankPosition=i+1;rankScore=r.score;}return [r.state.rod,`#${rankPosition}/${total}`];}));window.fischMarkTiedRanks(window.fischRodRanks);document.dispatchEvent(new Event('fisch-rank-update'));}
 progressLabel='Checking optional items · ';
 const simplified=await simplify({state:best,score:scoreBest});
 best=simplified.state;scoreBest=simplified.score;
 if(target&&JSON.stringify(target)===JSON.stringify(targetSelection())){get('optBestChance').dataset.chance=scoreBest;get('optBestChance').textContent=chanceLabel(scoreBest);get('optBestRow').hidden=false;}
-get('optStatus').textContent=`${stop?'Stopped · best found':total!==null?'Full search complete':'Multi-start search complete · best found'} · ${stats()} · ${scoreText(base)} → ${scoreText(scoreBest)}`;
+get('optStatus').textContent=`${stop?'Stopped · best found':total!==null?'Full search complete':'Multi-start search complete · best found'} · ${stats()} · ${scoreText(base)} → ${scoreText(scoreBest)}`+timeNote;
 // Refresh conditional rows for the winning setup, even on a cache hit.
 for(const e of clone.querySelectorAll("[id]"))index.set(e.id,e);for(const [id] of cachedControls)set(cget(id),best[id]);
 previewRoot=clone;previewIndex=index;try{const report={};render(true,target,potential,report,peakName);
@@ -2727,7 +2772,6 @@ body :is(button,input,select,summary):focus-visible{outline:2px solid var(--mint
 #rodGraph #rgDensity input{width:min(300px,45%);min-width:0;margin:0;cursor:pointer;accent-color:var(--mint);touch-action:pan-y}
 #rgDensity output{font-variant-numeric:tabular-nums;color:var(--mint);white-space:nowrap}
 #rodGraph .tierTools{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
-.tierCaption{font-size:13px;color:#d8e2e5;margin:10px 0}
 .tierStrip{display:grid;grid-template-columns:74px minmax(0,1fr);background:#1a1a1a;margin:0;border-bottom:2px solid #090909}
 .tierGrade{display:grid;justify-items:center;align-content:center;color:#222;border-right:2px solid #090909;font:400 16px Arial,sans-serif}
 
@@ -2739,14 +2783,12 @@ body :is(button,input,select,summary):focus-visible{outline:2px solid var(--mint
 .tierDetail{padding:10px 0}.tierDetail>.btn{float:right}
 @media(max-width:600px){.tierStrip{grid-template-columns:42px minmax(0,1fr)}.tierTiles{grid-template-columns:repeat(auto-fill,minmax(39px,1fr));padding:4px;gap:3px}#rodGraph .tierTile img{width:33px;height:33px}}
 #rodGraph.tierView #rgLegend{position:relative;padding-left:82px;gap:6px;margin:10px 0 6px;font-size:13px}
-#rodGraph.tierView #rgLegend::before,.tierCaption::before{position:absolute;left:0;font-size:12px;font-weight:600;color:#ced9dc}
+#rodGraph.tierView #rgLegend::before{position:absolute;left:0;font-size:12px;font-weight:600;color:#ced9dc}
 #rodGraph.tierView #rgLegend::before{content:"Setup";top:6px}
 #rodGraph.tierView #rgSettingsKey{margin:6px 0;padding:0;border:0;gap:6px}
 #rodGraph.tierView #rgSettingsKey>div{grid-template-columns:74px minmax(0,1fr);gap:8px}
-#rodGraph.tierView .tierCaption{position:relative;padding-left:82px;line-height:20px;margin:8px 0 12px}
-.tierCaption::before{content:"Ranking"}
-@media(max-width:540px){#rodGraph.tierView #rgLegend,#rodGraph.tierView .tierCaption{padding-left:0;padding-top:22px}
-#rodGraph.tierView #rgLegend::before,.tierCaption::before{top:0}
+@media(max-width:540px){#rodGraph.tierView #rgLegend{padding-left:0;padding-top:22px}
+#rodGraph.tierView #rgLegend::before{top:0}
 #rodGraph.tierView #rgSettingsKey>div{grid-template-columns:1fr;gap:3px}}
 </style><section id="rodGraph" role="tabpanel" aria-labelledby="graphTab" hidden>
 <section class="panel" aria-label="Rod Graph">
@@ -2836,7 +2878,7 @@ tab.setAttribute('role','tab');tab.setAttribute('aria-controls','rodGraph');tab.
 tab.tabIndex=-1;
 tab.addEventListener('calculator-show',()=>draw());
 /* keep the last ranking, stored as differences from its first setup */
-const RANKED='fisch-ranked-setups-v3';
+const RANKED='fisch-ranked-setups-v4';
 try{const d=JSON.parse(localStorage.getItem(RANKED));if(d?.base&&d.rods&&(d.stat!=="weight"||d.weightSearch===3)){const m=new Map(Object.entries(d.rods).map(([id,x])=>[id,{...d.base,...x}]));if(m.size){m.when=d.when;m.optimized=d.optimized;m.scope=d.scope||null;window.fischRankedStat=d.stat||'';window.fischRankedSetups=m;}}}catch{}
 document.addEventListener('fisch-rank-update',()=>{
  const m=window.fischRankedSetups;if(!m?.size||m.when)return;
@@ -2905,7 +2947,7 @@ const matchingRank=()=>{
  return ui.rodIds.every(id=>m.has(id))?m:null;
 };
 const peakTitle=()=>peakStat()==='weight'?'Fish Weight':'Fish Final Value';
-const sigOf=n=>JSON.stringify({cleanup:5,scope:selectedIds()||undefined,...forcedFor(n),potential:peakStat()||undefined,weightSearch:peakStat()==='weight'?{version:2,merch:document.querySelector('[data-save-lock=merchBaitLock]')?.checked}:undefined}),found=new Map();let job=null;
+const sigOf=n=>JSON.stringify({cleanup:6,scope:selectedIds()||undefined,...forcedFor(n),potential:peakStat()||undefined,weightSearch:peakStat()==='weight'?{version:2,merch:document.querySelector('[data-save-lock=merchBaitLock]')?.checked}:undefined}),found=new Map();let job=null;
 try{for(const [sig,d] of JSON.parse(localStorage.getItem(BEST))||[]){const m=new Map(Object.entries(d.rods).map(([id,x])=>[id,{...d.base,...x}]));found.set(sig,{map:m,optimized:d.optimized,key:d.key,partial:d.partial});}}catch{}
 function keepFound(){while(found.size>16)found.delete(found.keys().next().value);
  try{localStorage.setItem(BEST,JSON.stringify([...found].slice(-MAX).map(([sig,f])=>{const base=f.map.values().next().value||{};return [sig,{key:f.key,optimized:f.optimized,partial:f.partial,base,rods:Object.fromEntries([...f.map].map(([id,st])=>[id,Object.fromEntries(Object.entries(st).filter(([k,v])=>base[k]!==v))]))}];})));}catch{}}
@@ -3169,7 +3211,7 @@ function renderBell(host){
  const desc=r=>'#'+r.rank+' · '+r.name+' · '+score(r)+(r.bell.rods.length>1?' · '+r.bell.rods.length+' tied':'');
  const wrap=el('div','bellWrap'),plot=el('canvas','bellPlot'),info=el('div','bellInfo'),list=el('div','bellList'),details=el('div','bellSetup');
  plot.setAttribute('role','img');plot.setAttribute('aria-label','Standard normal curve of rod ranks. Higher scores are on the right. Select a rod in the list below.');
- wrap.append(plot,info,el('div','note','Positions use percentile ranks. Ties share a point. Icons are spaced to avoid overlap. Hover or tap a point to see its rod.'),list,details);
+ wrap.append(plot,info,list,details);
  host.append(wrap);
  const buttons=new Map(),icons=new Map();
  let hits=[],frame;
@@ -3326,8 +3368,6 @@ function renderTiers(host){
   if(!query.length||query.some(w=>r.name.toLowerCase().includes(w)))bands[level].items.push(r);
  }
  const count=bands.reduce((n,b)=>n+b.items.length,0);
- const caption=(ui.passives?'Masterline passives':'Rods')+' · '+(peakStat()?peakTitle():metric()==='hour'?'C$ per hour':'Income multiplier')+(shown.some(r=>r.r.length>1)?' · Best of compared options':'')+' · Ties stay together';
- host.append(el('div','tierCaption',caption));
  const images=new Map();
  for(const band of bands){
   const row=el('div','tierStrip'),label=el('div','tierGrade'),tiles=el('div','tierTiles');
@@ -3352,10 +3392,8 @@ function renderTiers(host){
   }
  }
  const height=band=>Math.max(1,Math.ceil(band.items.length/18))*50+12;
- tierImage={count,h:bands.reduce((n,b)=>n+height(b)+2,36),draw(ctx){
-  ctx.fillStyle='#ced9dc';ctx.font='600 13px sans-serif';ctx.textAlign='left';ctx.fillText('Ranking',20,0);
-  ctx.font='13px sans-serif';ctx.fillText(caption,98,0);
-  let y=24;
+ tierImage={count,h:bands.reduce((n,b)=>n+height(b)+2,12),draw(ctx){
+  let y=0;
   for(const b of bands){
    const h=height(b);
    ctx.fillStyle='#090909';ctx.fillRect(20,y,1060,h+2);
