@@ -648,7 +648,9 @@ function drawStage(root,data,prefix){
   state.weights=weights;
  }
  if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const begin=performance.now();paint(from);const tick=now=>{const t=Math.min(1,(now-begin)/180),e=1-Math.pow(1-t,3);const weights=new Map(chartData.map(d=>[d.name,(from.get(d.name)||0)*(1-e)+(target.get(d.name)||0)*e]));paint(weights);if(t<1)state.frame=requestAnimationFrame(tick);else{state.frame=0;state.weights=new Map(target);}};state.frame=requestAnimationFrame(tick);}else paint(target);
- const ranked=data.map((d,i)=>({d,i})).sort((a,b)=>b.d.chance-a.d.chance);
+ const ranked=data.map((d,i)=>({d,i}))
+  .filter(({d})=>d.name!=='No mutation'||d.chance>0)
+  .sort((a,b)=>Number(b.d.name==='No mutation')-Number(a.d.name==='No mutation')||b.d.chance-a.d.chance);
  legend.innerHTML=ranked.map(({d,i})=>`<button type="button" class="item" data-i="${i}" title="${d.name} · ${d.value}× · ${d.chance.toFixed(4)}%"><span class="left"><span class="name"><span class="wiki-name" style="${wikiText(d.name)}">${d.name}${d.priority>0?' ('+d.priority+'p)':''}:</span></span></span><span class="percent">${d.chance.toFixed(3)}%</span></button>`).join('');
 
  let selected=null;
