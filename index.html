@@ -900,10 +900,9 @@ function statParts(c){
    pick('gloves',glove==='calm'?3:glove==='marianas'?1.5:0),
    pick('event',i===0?(v('event')==='shinysurge'?3:0):(v('event')==='luminous'?10:0)),
    rodPart(rid,rodAttrs()[i]+(rid==='wiki143'?8:0)),
-   ...(rid==='wiki143'?mlSlots().map(([id,m])=>rodPart(id,withRod(id,m,rodAttrs)[i],{note:'passive'})):[]),
-   ...(i===0?lucky('shiny'):[])];
+   ...(rid==='wiki143'?mlSlots().map(([id,m])=>rodPart(id,withRod(id,m,rodAttrs)[i],{note:'passive'})):[])];
   if(rid==='wiki65'||c.hasPassive('wiki65'))list.push(rodPart('wiki65',-100));
-  if(i===1)list.push(...lucky('sparkling'));
+  list.push(...lucky(i===0?'shiny':'sparkling'));
   if(v('nuketype')==='shadynuke')list.push({id:'nuketype',label:'Shady Nuke',amount:0,times:true});
   const post=i===1?scaldingSparkle(c.slots):0;
   if(post){
@@ -1384,12 +1383,13 @@ function renderCore(preview=false,target=null,potential='',report=null){
  const companionAttr=relic==="cosmic"?3:relic==="sovereign"?1:0;
  const companionWeight=companion==="witchkitty"?(peakBranch?-5:-10):relic==="exalted"?10:relic==="sovereign"?5:scoutWeight(!!peakBranch);
  const crown=enabled("crown"), attributeBonus=ench.attr+($('luckyPools').checked?3:0)+(enabled("rainbow")||enabled("northstarborealis")?5:0)+($("bystander").checked?5:0); const prism=($('prismatic').checked?3*lull:0)+(($("rod").value==="remembrance"||hasPassive("remembrance"))&&$("remmode").value==="living"?14:0); let shiny=(1+attributeBonus+prism+companionAttr+($("gloves").value==="calm"?3:$("gloves").value==="marianas"?1.5:0)+(($("event").value==="shinysurge")?3:0)), sparkling=(1+attributeBonus+prism+companionAttr+($("gloves").value==="calm"?3:$("gloves").value==="marianas"?1.5:0)+(($("event").value==="luminous")?10:0)); {const a=rodAttrs();shiny+=a[0];sparkling+=a[1];if($('rod').value==='wiki143'){shiny+=8;sparkling+=8;for(const [id,m] of mlSlots()){const b=withRod(id,m,rodAttrs);shiny+=b[0];sparkling+=b[1];}}}const sparklingDay=$('luckytype').value==='sparkling'?Number($('luckymult').value):1;
- if($('luckytype').value==='shiny')shiny*=Number($('luckymult').value);
+ const shinyDay=$('luckytype').value==='shiny'?Number($('luckymult').value):1;
  const darkheart=$("rod").value==="wiki65"||hasPassive("wiki65");
  if(darkheart){shiny-=100;sparkling-=100;}
+ shiny*=shinyDay;
  sparkling*=sparklingDay;
  // Keep the remaining penalty when an extra catch has its own attribute bonus.
- const extraAttr=(kind,amount=0)=>enabled("shadynuke")?0:Math.max(0,kind==='shiny'?amount+shinyDebt:amount*sparklingDay+sparklingDebt);
+ const extraAttr=(kind,amount=0)=>enabled("shadynuke")?0:Math.max(0,kind==='shiny'?amount*shinyDay+shinyDebt:amount*sparklingDay+sparklingDebt);
  const shinyDebt=Math.min(0,shiny),sparklingDebt=Math.min(0,sparkling);
  if(enabled("shadynuke")){shiny=0;sparkling=0;}shiny=Math.max(0,Math.min(100,shiny));sparkling=Math.max(0,Math.min(100,sparkling));
  // Post-catch bonus bypasses the day multiplier, penalties and ordinary chance floor.
@@ -1532,7 +1532,7 @@ return outcomes.reduce((a,v)=>a+roll(v,krampus),0)/outcomes.length;};
  weightReport=stat==='weight'?details:details.weightReport;
  $('peakNow').textContent=peakFormat(stat,peak);$('peakNote').textContent=details.note||'';
  $('peakBars').replaceChildren(...(details.eventChance!=null?[rollChart(details)]:[]));
-}if(!preview){lastTargetStats=[current.map(m=>({...m})),shiny,sparkling,alpha,drawExtraStages(current,rodModel(),independentExtra(),inheritedModels(),true,bonusPool,extraAttr)];updateTargetDisplay();} if(!preview)$('glitchedChance').textContent=glitchedBait()?'100%':'0%';if(!preview)$('alpha').textContent=formatChance(alpha,alpha+'%');if(!preview){const displayed=selectedRoll?.weight??displayWeight;
+}if(!preview){window.refreshMasterlineOdds?.();lastTargetStats=[current.map(m=>({...m})),shiny,sparkling,alpha,drawExtraStages(current,rodModel(),independentExtra(),inheritedModels(),true,bonusPool,extraAttr)];updateTargetDisplay();} if(!preview)$('glitchedChance').textContent=glitchedBait()?'100%':'0%';if(!preview)$('alpha').textContent=formatChance(alpha,alpha+'%');if(!preview){const displayed=selectedRoll?.weight??displayWeight;
  $('weightpct').textContent=Number((selectedRoll?.bonus??bonus).toFixed(5))+'%';
  $('weightmult').textContent=displayed.toFixed(3)+'×';
  $('weightBonusLabel').textContent=selectedRoll?'Peak weight bonus':'Weight Bonus';
@@ -4254,6 +4254,178 @@ body .baitRestrictions button.settingLock{flex:1;flex-direction:row-reverse;just
   const p=profiles[list.selectedIndex];if(!p||!confirm('Delete lock preset “'+p.name+'”?'))return;
   try{if(write(read().filter(q=>q.name!==p.name),list.selectedIndex))say('Deleted “'+p.name+'”. Current locks are unchanged.')}catch{fail()}
  };
+})();
+</script>
+<style>
+#mlOdds{margin:8px 0 12px;padding:10px;background:#1a1e21;border:1px solid #383e44;color:#e6eced;font-size:13px;line-height:1.3}
+#mlOdds header,#mlOdds .mlPair{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#mlOdds header{font-weight:600;color:#a8decd;margin-bottom:7px}
+#mlOdds header span{font-size:11px;font-weight:400;color:#afb9bf}
+#mlOdds .mlPair{margin-top:6px}
+#mlOdds .mlPair input,#mlOdds .mlPair select{box-sizing:border-box;width:54%;min-width:0;max-width:230px;height:29px;color:#e6eced;background:#252a2e;border:1px solid #41474b;padding:3px 6px;font:inherit;border-radius:0}
+#mlOdds .mlPair input{width:75px;text-align:right}
+#mlOdds .mlMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0 6px}
+#mlOdds .mlMetrics>div{background:#23282c;padding:7px 8px;min-width:0}
+#mlOdds .mlMetrics b{display:block;color:#a1e3cd;font-size:clamp(14px,1.2vw,17px);font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0}
+#mlOdds small,#mlOdds summary,#mlOdds p{color:#b6bfc5;font-size:12px;margin:0}
+#mlOdds summary{cursor:pointer;padding-top:5px}
+#mlOdds details p{padding-top:5px}
+#mlOdds #mlAdvice{margin:6px 0;color:#a8decd;font-size:12px}
+#mlOdds .mlFresh{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#mlOdds .mlFresh button{padding:4px 7px;background:#252a2e;color:#d4dadd;border:1px solid #42494d;font:inherit;font-size:12px;cursor:pointer}
+#mlOdds .mlFresh button:hover{border-color:#8db9ae}
+#mlOdds .mlFresh button[aria-pressed="true"]{background:#21493e;color:#c2f2e2;border-color:#6aa796}
+#mlOdds #mlTarget{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+#mlOdds .mlRod{display:inline-flex;gap:4px;align-items:center;background:#252a2e;padding:3px 6px;font-size:12px}
+#mlOdds .mlRod img{width:21px;height:21px;object-fit:contain}
+#mlOdds [hidden]{display:none!important}
+</style>
+<script>
+(()=>{
+const by=id=>document.getElementById(id),slots=[1,2,3].map(i=>by('ml'+i));
+const size=new Set([...slots[0].options].map(o=>o.value).filter(v=>v&&v!=='none')).size;
+const panel=document.createElement('div');panel.id='mlOdds';
+panel.innerHTML=`<header>Masterline roll odds<span>5 min per roll</span></header>
+<div id="mlTarget"></div>
+<div id="mlOptions">
+<label class="mlPair">Eligible rods owned<input aria-label="Eligible rods owned" type="number" min="1" max="${size}" step="1" value="${size}"></label>
+<label class="mlPair">Lock strategy<select aria-label="Masterline lock strategy"></select></label>
+<p id="mlInvalid" role="status"></p>
+<div id="mlBest"><p id="mlAdvice" aria-live="polite"></p>
+<details id="mlPicker"><summary>Choose from a roll you just missed</summary>
+<p>Select only target rods you rolled fresh. Leave out the held copy, which expires now. A fresh duplicate is eligible.</p>
+<div class="mlFresh" id="mlFresh"></div></details></div>
+<div class="mlMetrics" aria-live="polite"><div><small>Next roll</small><b id="mlOne"></b><small id="mlPct"></small></div><div><small>Average wait</small><b id="mlWait"></b><small id="mlMean"></small></div></div>
+<details><summary>How locks affect the wait</summary><p id="mlReference"></p><p>Each unlocked slot draws independently from your eligible rods with equal odds. Any order counts. Repeated names require separate copies. Empty slots accept any rod.</p><p>Best strategy starts with three open slots unless you select fresh copies. Start fresh always starts with three. Hold starts with the named rod. All three strategies choose the best available lock after each miss. A held copy expires after one roll. A new copy of the same rod can be held again. Choose “Never lock” to disable this strategy.</p><p>Time starts one full cycle before the next roll. The estimate assumes you own all selected rods.</p></details></div>`;
+by('mlrow').append(panel);
+const input=panel.querySelector('input'),hold=panel.querySelector('select'),metrics=panel.querySelector('.mlMetrics'),details=by('mlReference').closest('details');
+const key='fisch-masterline-pool-size';
+try{const n=Number(localStorage.getItem(key));if(Number.isInteger(n)&&n>=1&&n<=size)input.value=n;}catch{}
+// Each state is the one copy held for this roll, or 0 for no hold.
+// Aggregate all non-target rods into a single outcome. Only newly drawn
+// copies are eligible for the next hold, even if they match the held rod.
+function estimate(n,need){
+ const k=need.length,states=k+1,choices=Array.from({length:states},(_,i)=>i);
+ const rows=choices.map(held=>{
+  const counts=Array(k).fill(0),miss=new Map();let hit=0;
+  function draw(left,mass,mask){
+   if(!left){
+    if(need.every((v,j)=>counts[j]+Number(held===j+1)>=v))hit+=mass;
+    else miss.set(mask,(miss.get(mask)||0)+mass);
+    return;
+   }
+   if(n>k)draw(left-1,mass*(n-k)/n,mask);
+   for(let j=0;j<k;j++){counts[j]++;draw(left-1,mass/n,mask|(1<<j));counts[j]--;}
+  }
+  draw(held?2:3,1,0);
+  return {hit,miss};
+ });
+ // Solve expected rolls under a hold strategy, then improve the strategy.
+ let means=rows.map(x=>1/x.hit),last='';
+ for(let iteration=0;iteration<32;iteration++){
+  const policy=[];
+  const a=rows.map(({hit,miss},i)=>{
+   const row=Array(states+1).fill(0);row[i]=hit;row[states]=1;
+   for(const [mask,p] of miss){
+    let next=0;
+    for(let j=1;j<states;j++)if(mask&(1<<(j-1))&&means[j]<means[next]-1e-12)next=j;
+    policy.push(next);
+    if(next!==i){row[i]+=p;row[next]-=p;}
+   }
+   return row;
+  });
+  if(policy.join()===last&&iteration)break;
+  last=policy.join();
+  for(let j=0;j<states;j++){
+   const pivot=a[j][j];
+   for(let c=j;c<=states;c++)a[j][c]/=pivot;
+   for(let i=0;i<states;i++)if(i!==j){
+    const f=a[i][j];for(let c=j;c<=states;c++)a[i][c]-=f*a[j][c];
+   }
+  }
+  means=a.map(r=>r[states]);
+ }
+ return {means,odds:rows.map(x=>x.hit)};
+}
+const number=x=>x.toLocaleString('en-US',{maximumFractionDigits:2});
+function duration(rolls){
+ const m=Math.round(rolls*5);
+ if(m>=525600)return number(rolls*5/525600)+' years';
+ if(m>=14400)return number(rolls*5/1440)+' days';
+ return [m>=1440?Math.floor(m/1440)+'d':'',m>=60?Math.floor(m%1440/60)+'h':'',m%60?m%60+'m':''].filter(Boolean).join(' ');
+}
+let signature='',ids=[],need=[],names=[];
+const fresh=new Set();
+function recommend(means){
+ const candidates=ids.map((id,j)=>({id,j,wait:means[j+1]}))
+  .filter(x=>!fresh.size||fresh.has(x.id)).sort((a,b)=>a.wait-b.wait);
+ const best=candidates[0];
+ const same=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,a,b);
+ const tied=candidates.filter(x=>same(x.wait,best.wait));
+ const advice=by('mlAdvice');
+ if(!fresh.size){
+  if(need.reduce((a,b)=>a+b,0)===1)advice.textContent='Roll until the target appears. One copy completes the combo.';
+  else if(tied.length===ids.length)advice.textContent='After a miss, lock any fresh target for one roll. A fresh duplicate can take over when the lock expires.';
+  else advice.textContent='After a miss, prioritize '+names[best.j]+'. Otherwise lock another fresh target. Each lock lasts one roll.';
+  return 0;
+ }
+ if(best.wait>means[0]&&!same(best.wait,means[0])){
+  advice.textContent='Skip the lock this time. Rolling all three slots is faster on average.';
+  return 0;
+ }
+ advice.textContent='Lock '+names[best.j]+' for the next roll.'+(tied.length>1?' The other selected targets are equally good.':'')+' Only a fresh copy can be locked afterward.';
+ return best.j+1;
+}
+function update(){
+ const n=input.valueAsNumber,valid=Number.isInteger(n)&&n>=ids.length&&n<=size;
+ metrics.hidden=details.hidden=by('mlBest').hidden=!valid;by('mlInvalid').textContent=valid?'':'Enter '+ids.length+'–'+size+' eligible rods.';
+ if(!valid||!ids.length)return;
+ try{localStorage.setItem(key,String(n));}catch{}
+ const {means,odds}=estimate(n,need);
+ const auto=hold.value==='best';
+ by('mlBest').hidden=!auto;
+ by('mlPicker').hidden=need.reduce((a,b)=>a+b,0)<2;
+ const i=auto?recommend(means):ids.indexOf(hold.value)+1,p=odds[i],mean=hold.value==='never'?1/p:means[i];
+ by('mlOne').textContent='1 in '+number(1/p);
+ by('mlPct').textContent=(100*p).toLocaleString('en-US',{maximumSignificantDigits:5})+'%';
+ by('mlWait').textContent=duration(mean);
+ by('mlMean').textContent=number(mean)+' rolls';
+ by('mlReference').textContent='From scratch, using locks averages '+duration(means[0])+'. Without locks it averages '+duration(1/odds[0])+'.';
+}
+function sync(){
+ if(by('mlrow').hidden)return;
+ const selected=slots.map(el=>el.value).filter(v=>v&&v!=='none');
+ if(signature===JSON.stringify(selected))return;
+ signature=JSON.stringify(selected);
+ const old=hold.value;
+ ids=[...new Set(selected)];need=ids.map(id=>selected.filter(x=>x===id).length);
+ hold.replaceChildren(new Option('Best strategy','best'),new Option('Start fresh','fresh'));
+ names=[];fresh.clear();
+ const picker=by('mlFresh');picker.replaceChildren();
+ const target=by('mlTarget');target.replaceChildren();
+ by('mlOptions').hidden=!ids.length;
+ if(!ids.length){target.textContent='Select one or more passives above to estimate the wait.';return;}
+ ids.forEach((id,j)=>{
+  const name=[...slots[0].options].find(o=>o.value===id).textContent.trim();
+  hold.add(new Option('Hold '+name,id));
+  names.push(name);
+  const btn=document.createElement('button');btn.type='button';btn.textContent=name;btn.setAttribute('aria-pressed','false');
+  btn.onclick=()=>{
+   if(fresh.has(id))fresh.delete(id);else fresh.add(id);
+   btn.setAttribute('aria-pressed',String(fresh.has(id)));update();
+  };
+  picker.append(btn);
+  const tag=document.createElement('span');tag.className='mlRod';
+  const src=window.fischRodIcons?.[name.toLowerCase().replace(/[^a-z0-9]/g,'')]||window.fischRodIcons?.[id];if(src){const img=document.createElement('img');img.alt='';img.src=src;tag.append(img);}
+  tag.append((need[j]>1?need[j]+'× ':'')+name);target.append(tag);
+ });
+ hold.add(new Option('Never lock','never'));hold.value=ids.includes(old)||old==='never'||old==='fresh'?old:'best';
+ const clear=document.createElement('button');clear.type='button';clear.textContent='Clear roll';
+ clear.onclick=()=>{fresh.clear();for(const btn of picker.querySelectorAll('[aria-pressed]'))btn.setAttribute('aria-pressed','false');update();};picker.append(clear);
+ update();
+}
+input.addEventListener('input',update);hold.addEventListener('change',()=>{fresh.clear();for(const btn of by('mlFresh').querySelectorAll('[aria-pressed]'))btn.setAttribute('aria-pressed','false');update();});
+window.refreshMasterlineOdds=sync;sync();
 })();
 </script>
 </body></html>
