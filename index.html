@@ -4271,10 +4271,6 @@ body .baitRestrictions button.settingLock{flex:1;flex-direction:row-reverse;just
 #mlOdds summary{cursor:pointer;padding-top:5px}
 #mlOdds details p{padding-top:5px}
 #mlOdds #mlAdvice{margin:6px 0;color:#a8decd;font-size:12px}
-#mlOdds .mlFresh{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-#mlOdds .mlFresh button{padding:4px 7px;background:#252a2e;color:#d4dadd;border:1px solid #42494d;font:inherit;font-size:12px;cursor:pointer}
-#mlOdds .mlFresh button:hover{border-color:#8db9ae}
-#mlOdds .mlFresh button[aria-pressed="true"]{background:#21493e;color:#c2f2e2;border-color:#6aa796}
 #mlOdds #mlTarget{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
 #mlOdds .mlRod{display:inline-flex;gap:4px;align-items:center;background:#252a2e;padding:3px 6px;font-size:12px}
 #mlOdds .mlRod img{width:21px;height:21px;object-fit:contain}
@@ -4291,12 +4287,9 @@ panel.innerHTML=`<header>Masterline roll odds<span>5 min per roll</span></header
 <label class="mlPair">Eligible rods owned<input aria-label="Eligible rods owned" type="number" min="1" max="${size}" step="1" value="${size}"></label>
 <label class="mlPair">Lock strategy<select aria-label="Masterline lock strategy"></select></label>
 <p id="mlInvalid" role="status"></p>
-<div id="mlBest"><p id="mlAdvice" aria-live="polite"></p>
-<details id="mlPicker"><summary>Choose from a roll you just missed</summary>
-<p>Select only target rods you rolled fresh. Leave out the held copy, which expires now. A fresh duplicate is eligible.</p>
-<div class="mlFresh" id="mlFresh"></div></details></div>
-<div class="mlMetrics" aria-live="polite"><div><small>Next roll</small><b id="mlOne"></b><small id="mlPct"></small></div><div><small>Average wait</small><b id="mlWait"></b><small id="mlMean"></small></div></div>
-<details><summary>How locks affect the wait</summary><p id="mlReference"></p><p>Each unlocked slot draws independently from your eligible rods with equal odds. Any order counts. Repeated names require separate copies. Empty slots accept any rod.</p><p>Best strategy starts with three open slots unless you select fresh copies. Start fresh always starts with three. Hold starts with the named rod. All three strategies choose the best available lock after each miss. A held copy expires after one roll. A new copy of the same rod can be held again. Choose “Never lock” to disable this strategy.</p><p>Time starts one full cycle before the next roll. The estimate assumes you own all selected rods.</p></details></div>`;
+<div id="mlBest"><p id="mlAdvice" aria-live="polite"></p></div>
+<div class="mlMetrics" aria-live="polite"><div><small>First roll</small><b id="mlOne"></b><small id="mlPct"></small></div><div><small>Average wait</small><b id="mlWait"></b><small id="mlMean"></small></div></div>
+<details><summary>How locks affect the wait</summary><p id="mlReference"></p><p>Each unlocked slot draws independently from your eligible rods with equal odds. Any order counts. Repeated names require separate copies. Empty slots accept any rod.</p><p>Best Strategy locks one newly rolled target after a miss to minimize the average wait. The lock expires after one roll. A fresh duplicate can be locked again. Never Lock rerolls all three slots every five minutes.</p><p>Time starts one full cycle before the next roll. The estimate assumes you own all selected rods.</p></details></div>`;
 by('mlrow').append(panel);
 const input=panel.querySelector('input'),hold=panel.querySelector('select'),metrics=panel.querySelector('.mlMetrics'),details=by('mlReference').closest('details');
 const key='fisch-masterline-pool-size';
@@ -4355,26 +4348,13 @@ function duration(rolls){
  return [m>=1440?Math.floor(m/1440)+'d':'',m>=60?Math.floor(m%1440/60)+'h':'',m%60?m%60+'m':''].filter(Boolean).join(' ');
 }
 let signature='',ids=[],need=[],names=[];
-const fresh=new Set();
 function recommend(means){
- const candidates=ids.map((id,j)=>({id,j,wait:means[j+1]}))
-  .filter(x=>!fresh.size||fresh.has(x.id)).sort((a,b)=>a.wait-b.wait);
- const best=candidates[0];
- const same=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,a,b);
- const tied=candidates.filter(x=>same(x.wait,best.wait));
+ const best=Math.min(...means.slice(1));
+ const priority=names.filter((_,i)=>Math.abs(means[i+1]-best)<1e-10*Math.max(1,best));
  const advice=by('mlAdvice');
- if(!fresh.size){
-  if(need.reduce((a,b)=>a+b,0)===1)advice.textContent='Roll until the target appears. One copy completes the combo.';
-  else if(tied.length===ids.length)advice.textContent='After a miss, lock any fresh target for one roll. A fresh duplicate can take over when the lock expires.';
-  else advice.textContent='After a miss, prioritize '+names[best.j]+'. Otherwise lock another fresh target. Each lock lasts one roll.';
-  return 0;
- }
- if(best.wait>means[0]&&!same(best.wait,means[0])){
-  advice.textContent='Skip the lock this time. Rolling all three slots is faster on average.';
-  return 0;
- }
- advice.textContent='Lock '+names[best.j]+' for the next roll.'+(tied.length>1?' The other selected targets are equally good.':'')+' Only a fresh copy can be locked afterward.';
- return best.j+1;
+ if(need.reduce((a,b)=>a+b,0)===1)advice.textContent='One copy completes the target. No lock is needed.';
+ else if(priority.length===names.length)advice.textContent='After a miss, lock any newly rolled target for one roll.';
+ else advice.textContent='Lock '+priority[0]+' when available. Otherwise lock another newly rolled target.';
 }
 function update(){
  const n=input.valueAsNumber,valid=Number.isInteger(n)&&n>=ids.length&&n<=size;
@@ -4384,8 +4364,8 @@ function update(){
  const {means,odds}=estimate(n,need);
  const auto=hold.value==='best';
  by('mlBest').hidden=!auto;
- by('mlPicker').hidden=need.reduce((a,b)=>a+b,0)<2;
- const i=auto?recommend(means):ids.indexOf(hold.value)+1,p=odds[i],mean=hold.value==='never'?1/p:means[i];
+ if(auto)recommend(means);
+ const p=odds[0],mean=auto?means[0]:1/p;
  by('mlOne').textContent='1 in '+number(1/p);
  by('mlPct').textContent=(100*p).toLocaleString('en-US',{maximumSignificantDigits:5})+'%';
  by('mlWait').textContent=duration(mean);
@@ -4397,34 +4377,22 @@ function sync(){
  const selected=slots.map(el=>el.value).filter(v=>v&&v!=='none');
  if(signature===JSON.stringify(selected))return;
  signature=JSON.stringify(selected);
- const old=hold.value;
  ids=[...new Set(selected)];need=ids.map(id=>selected.filter(x=>x===id).length);
- hold.replaceChildren(new Option('Best strategy','best'),new Option('Start fresh','fresh'));
- names=[];fresh.clear();
- const picker=by('mlFresh');picker.replaceChildren();
+ names=[];
  const target=by('mlTarget');target.replaceChildren();
  by('mlOptions').hidden=!ids.length;
  if(!ids.length){target.textContent='Select one or more passives above to estimate the wait.';return;}
  ids.forEach((id,j)=>{
   const name=[...slots[0].options].find(o=>o.value===id).textContent.trim();
-  hold.add(new Option('Hold '+name,id));
   names.push(name);
-  const btn=document.createElement('button');btn.type='button';btn.textContent=name;btn.setAttribute('aria-pressed','false');
-  btn.onclick=()=>{
-   if(fresh.has(id))fresh.delete(id);else fresh.add(id);
-   btn.setAttribute('aria-pressed',String(fresh.has(id)));update();
-  };
-  picker.append(btn);
   const tag=document.createElement('span');tag.className='mlRod';
   const src=window.fischRodIcons?.[name.toLowerCase().replace(/[^a-z0-9]/g,'')]||window.fischRodIcons?.[id];if(src){const img=document.createElement('img');img.alt='';img.src=src;tag.append(img);}
   tag.append((need[j]>1?need[j]+'× ':'')+name);target.append(tag);
  });
- hold.add(new Option('Never lock','never'));hold.value=ids.includes(old)||old==='never'||old==='fresh'?old:'best';
- const clear=document.createElement('button');clear.type='button';clear.textContent='Clear roll';
- clear.onclick=()=>{fresh.clear();for(const btn of picker.querySelectorAll('[aria-pressed]'))btn.setAttribute('aria-pressed','false');update();};picker.append(clear);
  update();
 }
-input.addEventListener('input',update);hold.addEventListener('change',()=>{fresh.clear();for(const btn of by('mlFresh').querySelectorAll('[aria-pressed]'))btn.setAttribute('aria-pressed','false');update();});
+hold.replaceChildren(new Option('Best Strategy','best'),new Option('Never Lock','never'));
+input.addEventListener('input',update);hold.addEventListener('change',update);
 window.refreshMasterlineOdds=sync;sync();
 })();
 </script>
